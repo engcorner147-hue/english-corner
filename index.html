@@ -240,6 +240,44 @@
   }
   .status { font-size: 13px; color: var(--muted); padding: 20px; text-align: center; }
 
+  /* Modal for full volunteer profile */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    display: none; align-items: flex-start; justify-content: center;
+    z-index: 1000; padding: 24px; overflow-y: auto;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: white; border-radius: 10px; padding: 24px;
+    max-width: 680px; width: 100%; max-height: calc(100vh - 48px);
+    overflow-y: auto; margin: auto;
+  }
+  .modal h3 { margin: 0 0 4px 0; font-size: 20px; }
+  .modal .modal-subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .modal .close-x {
+    float: right; background: none; border: none; font-size: 22px;
+    color: var(--muted); padding: 0 6px; cursor: pointer; margin-top: -4px;
+  }
+  .detail-section {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line);
+  }
+  .detail-section h4 {
+    margin: 0 0 8px 0; font-size: 13px; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .detail-grid {
+    display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px;
+    font-size: 13px;
+  }
+  .detail-grid dt { color: var(--muted); }
+  .detail-grid dd { margin: 0; color: var(--ink); }
+
+  .details-btn {
+    font-size: 12px; padding: 4px 10px;
+    border: 1px solid var(--accent); color: var(--accent); background: white;
+  }
+  .details-btn:hover { background: var(--accent-soft); }
+
   @media (max-width: 600px) {
     header { padding: 12px 16px; }
     main { padding: 12px 16px; }
@@ -266,6 +304,11 @@
 <main id="main">
   <div class="gate"><div class="status">Loading…</div></div>
 </main>
+
+<!-- Volunteer detail modal -->
+<div class="modal-backdrop" id="detail-modal">
+  <div class="modal" id="detail-modal-content"></div>
+</div>
 
 <!-- ===== TEMPLATES ===== -->
 
@@ -627,7 +670,10 @@
     </div>
 
     <div class="card">
-      <h3>All volunteers</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+        <h3 style="margin:0">All volunteers</h3>
+        <button id="export-volunteers" class="admin-btn">Export CSV</button>
+      </div>
       <div class="table-wrap">
         <table id="volunteers-table">
           <thead><tr>
@@ -635,6 +681,7 @@
             <th>Languages</th><th>Skills</th>
             <th>Emergency contact</th>
             <th>Shifts</th><th>Admin</th>
+            <th></th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -664,15 +711,13 @@
 <script type="module">
 // ===== FIREBASE CONFIG =====
 // Paste your project's config object here (from Firebase console → Project Settings → Your apps).
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD0tzuWSK35NtGIBZgVONeHPyR3CrAe3dE",
-  authDomain: "english-corner-9d2a3.firebaseapp.com",
-  projectId: "english-corner-9d2a3",
-  storageBucket: "english-corner-9d2a3.firebasestorage.app",
-  messagingSenderId: "656922223473",
-  appId: "1:656922223473:web:9d2e37994352b8b6fe4cd0",
-  measurementId: "G-LSCY23C515"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 // ============================
 
@@ -1263,7 +1308,7 @@ function renderAdmin() {
     const counts = new Map();
     for (const s of allSignups) counts.set(s.userId, (counts.get(s.userId) || 0) + 1);
     vtbody.innerHTML = profiles.length === 0
-      ? `<tr><td colspan="8" class="empty-msg">No volunteers yet.</td></tr>`
+      ? `<tr><td colspan="9" class="empty-msg">No volunteers yet.</td></tr>`
       : profiles.map(p => {
           const langs = Object.entries(p.languages || {})
             .filter(([_, lvl]) => lvl)
@@ -1285,11 +1330,21 @@ function renderAdmin() {
                 <span>${p.isAdmin ? 'Admin' : 'Volunteer'}</span>
               </label>
             </td>
+            <td><button class="details-btn" data-uid="${escapeHtml(p.userId)}">Details</button></td>
           </tr>`;
         }).join("");
     vtbody.querySelectorAll(".admin-toggle").forEach(cb => {
       cb.addEventListener("change", () => toggleAdmin(cb.dataset.uid, cb.checked, cb));
     });
+    vtbody.querySelectorAll(".details-btn").forEach(b => {
+      b.addEventListener("click", () => openVolunteerDetails(b.dataset.uid));
+    });
+  }
+
+  const exportBtn = document.getElementById("export-volunteers");
+  if (exportBtn && !exportBtn.dataset.wired) {
+    exportBtn.dataset.wired = "1";
+    exportBtn.addEventListener("click", exportVolunteersCsv);
   }
 
   const tbody = document.querySelector("#all-signups-table tbody");
@@ -1427,6 +1482,164 @@ async function toggleAdmin(uid, newValue, cb) {
   } finally {
     cb.disabled = false;
   }
+}
+
+// ===== Volunteer detail modal =====
+function openVolunteerDetails(uid) {
+  const p = allProfiles.get(uid);
+  if (!p) { alert("Profile not found."); return; }
+  const modal = document.getElementById("detail-modal");
+  const content = document.getElementById("detail-modal-content");
+
+  const langsRows = Object.entries(p.languages || {})
+    .filter(([_, lvl]) => lvl)
+    .map(([k, lvl]) => {
+      const name = k === "other" && p.otherLanguageName
+        ? `${LANG_LABELS[k]} — ${escapeHtml(p.otherLanguageName)}`
+        : (LANG_LABELS[k] || k);
+      return `<dt>${name}</dt><dd>${escapeHtml(lvl)}</dd>`;
+    }).join("") || `<dt>—</dt><dd>None indicated</dd>`;
+
+  const skillsList = (p.skills || []).map(s => SKILL_LABELS[s] || s).join("<br>")
+    || "<span style='color:var(--muted)'>None indicated</span>";
+
+  const daysList = (p.preferredDays || []).map(d => DAY_LABELS[d] || d).join(", ")
+    || "<span style='color:var(--muted)'>—</span>";
+
+  const mySignups = allSignups
+    .filter(s => s.userId === uid)
+    .sort((a,b) => (a.date||"").localeCompare(b.date||"") || a.startHour - b.startHour);
+  const shiftsList = mySignups.length === 0
+    ? "<span style='color:var(--muted)'>None</span>"
+    : mySignups.map(s => {
+        const d = parseDate(s.date);
+        return `${fmtDate(d)} · ${fmtHourRange(s.startHour, s.endHour)}`;
+      }).join("<br>");
+
+  const createdAt = p.createdAt?.toDate ? p.createdAt.toDate().toLocaleString("en-US") : "—";
+  const updatedAt = p.updatedAt?.toDate ? p.updatedAt.toDate().toLocaleString("en-US") : "—";
+
+  content.innerHTML = `
+    <button class="close-x" id="detail-close">×</button>
+    <h3>${escapeHtml(fullName(p))} ${p.isAdmin ? '<span class="admin-badge">Admin</span>' : ''}</h3>
+    <div class="modal-subtitle">${escapeHtml(p.email || "—")} · Joined ${escapeHtml(createdAt)}</div>
+
+    <div class="detail-section">
+      <h4>1. Personal Information 基本資料</h4>
+      <dl class="detail-grid">
+        <dt>First name 名字</dt><dd>${escapeHtml(p.firstName || "—")}</dd>
+        <dt>Last name 姓氏</dt><dd>${escapeHtml(p.lastName || "—")}</dd>
+        <dt>Chinese name 中文姓名</dt><dd>${escapeHtml(p.chineseName || "—")}</dd>
+        <dt>Preferred name 稱呼</dt><dd>${escapeHtml(p.preferredName || "—")}</dd>
+        <dt>Phone 聯絡電話</dt><dd>${escapeHtml(p.phone || "—")}</dd>
+        <dt>Email 電郵</dt><dd>${escapeHtml(p.email || "—")}</dd>
+        <dt>HKID (first 4) 身份證</dt><dd>${escapeHtml(p.hkidPrefix || "—")}</dd>
+      </dl>
+    </div>
+
+    <div class="detail-section">
+      <h4>2. Language Skills 語言能力</h4>
+      <dl class="detail-grid">${langsRows}</dl>
+    </div>
+
+    <div class="detail-section">
+      <h4>3. Skills & Services 專長及服務範疇</h4>
+      <div style="font-size:13px;line-height:1.6">${skillsList}</div>
+      ${p.otherSkills ? `<div style="margin-top:8px;font-size:13px"><span style="color:var(--muted)">Other:</span> ${escapeHtml(p.otherSkills)}</div>` : ''}
+    </div>
+
+    <div class="detail-section">
+      <h4>4. Availability 方便參與服務的時間</h4>
+      <dl class="detail-grid">
+        <dt>Participation type 參與形式</dt><dd>${escapeHtml(p.participationType || "—")}</dd>
+        <dt>Preferred days 方便日期</dt><dd>${daysList}</dd>
+        <dt>Preferred time slots 方便時段</dt><dd>${escapeHtml(p.preferredTimeSlots || "—")}</dd>
+        <dt>Earliest start date 最早可開始</dt><dd>${escapeHtml(p.earliestStartDate || "—")}</dd>
+      </dl>
+    </div>
+
+    <div class="detail-section">
+      <h4>5. Emergency Contact & Declaration 緊急聯絡人及聲明</h4>
+      <dl class="detail-grid">
+        <dt>Contact name 姓名</dt><dd>${escapeHtml(p.emergencyName || "—")}</dd>
+        <dt>Relationship 關係</dt><dd>${escapeHtml(p.emergencyRelationship || "—")}</dd>
+        <dt>Contact phone 聯絡電話</dt><dd>${escapeHtml(p.emergencyPhone || "—")}</dd>
+        <dt>Signature 簽署</dt><dd>${escapeHtml(p.signatureName || "—")}</dd>
+        <dt>Signature date 簽署日期</dt><dd>${escapeHtml(p.signatureDate || "—")}</dd>
+      </dl>
+    </div>
+
+    <div class="detail-section">
+      <h4>Shifts signed up for</h4>
+      <div style="font-size:13px;line-height:1.6">${shiftsList}</div>
+    </div>
+
+    <div class="detail-section" style="color:var(--muted);font-size:12px">
+      Last profile update: ${escapeHtml(updatedAt)}
+    </div>
+  `;
+  modal.classList.add("show");
+  document.getElementById("detail-close").addEventListener("click", closeDetailModal);
+  modal.addEventListener("click", modalBackdropClick);
+}
+function closeDetailModal() {
+  document.getElementById("detail-modal").classList.remove("show");
+}
+function modalBackdropClick(e) {
+  if (e.target.id === "detail-modal") closeDetailModal();
+}
+
+// ===== CSV export =====
+function csvEscape(v) {
+  const s = (v == null ? "" : String(v));
+  if (/[",\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function exportVolunteersCsv() {
+  const profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+  const counts = new Map();
+  for (const s of allSignups) counts.set(s.userId, (counts.get(s.userId) || 0) + 1);
+
+  const headers = [
+    "First name","Last name","Chinese name","Preferred name",
+    "Phone","Email","HKID prefix",
+    "English","Cantonese","Mandarin","Other language","Other language level",
+    "Skills","Other skills",
+    "Participation type","Preferred days","Preferred time slots","Earliest start date",
+    "Emergency name","Emergency relationship","Emergency phone",
+    "Signature","Signature date",
+    "Admin","Shifts signed up",
+    "Registered at","Last updated"
+  ];
+  const rows = profiles.map(p => {
+    const skills = (p.skills || []).map(s => SKILL_LABELS[s] || s).join("; ");
+    const days = (p.preferredDays || []).map(d => DAY_LABELS[d] || d).join(", ");
+    const langs = p.languages || {};
+    const createdAt = p.createdAt?.toDate ? p.createdAt.toDate().toISOString() : "";
+    const updatedAt = p.updatedAt?.toDate ? p.updatedAt.toDate().toISOString() : "";
+    return [
+      p.firstName, p.lastName, p.chineseName, p.preferredName,
+      p.phone, p.email, p.hkidPrefix,
+      langs.english, langs.cantonese, langs.mandarin, p.otherLanguageName, langs.other,
+      skills, p.otherSkills,
+      p.participationType, days, p.preferredTimeSlots, p.earliestStartDate,
+      p.emergencyName, p.emergencyRelationship, p.emergencyPhone,
+      p.signatureName, p.signatureDate,
+      p.isAdmin ? "Yes" : "No", counts.get(p.userId) || 0,
+      createdAt, updatedAt,
+    ].map(csvEscape).join(",");
+  });
+  const csv = "﻿" + headers.join(",") + "\n" + rows.join("\n"); // BOM for Excel to detect UTF-8
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  const today = dateKey(new Date());
+  a.download = `english-corner-volunteers-${today}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
 }
 
 // ===== Auth state =====
