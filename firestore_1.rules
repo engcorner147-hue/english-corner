@@ -1,0 +1,61 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuth()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // --- Profiles: one doc per user, keyed by auth uid ---
+    match /profiles/{uid} {
+      // Any signed-in user can read all profiles (names appear on the dashboard,
+      // and the admin panel lists volunteers).
+      allow read: if isAuth();
+
+      // Create: only the owner, and they can't make themselves admin.
+      allow create: if isAuth()
+        && request.auth.uid == uid
+        && request.resource.data.userId == uid
+        && request.resource.data.isAdmin == false;
+
+      // Update: owner can update own fields but can't flip their own isAdmin.
+      // Admin can update any profile, including isAdmin.
+      allow update: if isAuth() && (
+        (request.auth.uid == uid
+          && request.resource.data.isAdmin == resource.data.isAdmin)
+        || isAdmin()
+      );
+
+      // Delete: admin only.
+      allow delete: if isAdmin();
+    }
+
+    // --- Signups: a doc per shift signed up for ---
+    match /signups/{id} {
+      // Signed-in users can read all signups (needed for the dashboard grid).
+      allow read: if isAuth();
+
+      // Create: the signup must be for the signed-in user, OR the creator is an admin.
+      allow create: if isAuth() && (
+        request.resource.data.userId == request.auth.uid
+        || isAdmin()
+      );
+
+      // Update: admin only (volunteers remove and re-add instead of editing).
+      allow update: if isAdmin();
+
+      // Delete: the owner of the signup, or an admin.
+      allow delete: if isAuth() && (
+        resource.data.userId == request.auth.uid
+        || isAdmin()
+      );
+    }
+  }
+}

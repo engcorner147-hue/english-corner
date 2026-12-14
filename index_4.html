@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AITECE 147 English Corner — Volunteer Registration</title>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --panel: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #0f766e;
+    --accent-soft: #ccfbf1;
+    --empty: #fee2e2;
+    --low: #fef3c7;
+    --good: #d1fae5;
+    --full: #a7f3d0;
+    --danger: #b91c1c;
+    --admin: #7c3aed;
+    --admin-soft: #ede9fe;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    padding: 16px 20px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0 0 4px 0; font-size: 20px; }
+  header p { margin: 0; color: var(--muted); font-size: 13px; }
+  .who { font-size: 13px; color: var(--muted); text-align: right; }
+  .who strong { color: var(--ink); }
+  .admin-badge {
+    display: inline-block; background: var(--admin-soft); color: var(--admin);
+    padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 4px;
+  }
+  .link-btn {
+    background: none; border: none; color: var(--accent); font-size: 13px;
+    padding: 0; cursor: pointer; text-decoration: underline;
+  }
+  main { padding: 16px 20px; max-width: 1200px; margin: 0 auto; }
+  button {
+    font: inherit; cursor: pointer; border: 1px solid var(--line);
+    background: var(--panel); color: var(--ink); padding: 8px 14px; border-radius: 6px;
+  }
+  button:hover:not(:disabled) { background: #f3f4f6; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  button.primary:hover:not(:disabled) { background: #0d5f58; }
+  button.admin-btn { background: var(--admin); color: white; border-color: var(--admin); }
+  button.admin-btn:hover:not(:disabled) { background: #6d28d9; }
+
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 20px;
+    border-bottom: 1px solid var(--line); overflow-x: auto;
+  }
+  .tab {
+    padding: 10px 16px; cursor: pointer; border: none; background: none;
+    color: var(--muted); border-bottom: 2px solid transparent; border-radius: 0; white-space: nowrap;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab.admin-tab.active { color: var(--admin); border-bottom-color: var(--admin); }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 20px; border-radius: 8px; margin-bottom: 20px;
+  }
+  .card.narrow { max-width: 480px; }
+  .card h2 { margin: 0 0 4px 0; font-size: 20px; }
+  .card h3 { margin: 0 0 12px 0; font-size: 15px; }
+  .card .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+
+  .section-head {
+    font-size: 15px; font-weight: 700; color: var(--ink);
+    margin: 24px 0 10px 0; padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  }
+  .section-head:first-of-type { margin-top: 8px; }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block; font-size: 13px; color: var(--muted);
+    margin-bottom: 4px; font-weight: 500;
+  }
+  .field label .req { color: var(--danger); margin-left: 2px; }
+  .field label .hint { color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  .field input, .field select, .field textarea {
+    font: inherit; padding: 9px 11px; border: 1px solid var(--line);
+    border-radius: 6px; background: white; width: 100%; max-width: 420px;
+  }
+  .field textarea { min-height: 70px; resize: vertical; }
+  .field input[type="checkbox"], .field input[type="radio"] { width: auto; max-width: none; }
+
+  .two-col {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 420px;
+  }
+  .two-col .field { margin-bottom: 0; }
+  .two-col .field input { max-width: 100%; }
+
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row select { min-width: 110px; flex: 1; max-width: 160px; }
+  .dash { color: var(--muted); font-weight: 600; }
+
+  .lang-table {
+    width: 100%; max-width: 560px; border-collapse: collapse; font-size: 13px;
+  }
+  .lang-table th {
+    text-align: center; font-size: 12px; color: var(--muted);
+    padding: 6px 4px; font-weight: 600;
+  }
+  .lang-table th:first-child { text-align: left; }
+  .lang-table td {
+    padding: 8px 4px; border-bottom: 1px solid var(--line);
+  }
+  .lang-table td:not(:first-child) { text-align: center; }
+  .lang-table .lang-name { font-weight: 500; }
+  .lang-table input[type="radio"] { cursor: pointer; }
+
+  .check-list { display: flex; flex-direction: column; gap: 8px; }
+  .check-row { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+  .check-row input[type="checkbox"] { margin-top: 3px; cursor: pointer; }
+  .check-row label { font-weight: 400; color: var(--ink); cursor: pointer; margin: 0; }
+
+  .inline-days { display: flex; flex-wrap: wrap; gap: 10px; }
+  .inline-days label {
+    font-size: 13px; cursor: pointer; display: flex; gap: 4px; align-items: center;
+    color: var(--ink); font-weight: 400; margin: 0;
+  }
+
+  .consent-box {
+    background: #f9fafb; border: 1px solid var(--line); border-radius: 6px;
+    padding: 12px; font-size: 13px; color: var(--ink); margin-bottom: 14px; line-height: 1.6;
+  }
+
+  .form-actions { margin-top: 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .form-msg {
+    margin-top: 12px; font-size: 13px; padding: 10px 12px; border-radius: 6px;
+  }
+  .form-msg.ok { background: var(--good); color: #065f46; }
+  .form-msg.err { background: var(--empty); color: var(--danger); }
+
+  .mine-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; gap: 8px;
+  }
+  .mine-row:last-child { border-bottom: none; }
+  .mine-row .remove {
+    color: var(--danger); border: 1px solid var(--line);
+    font-size: 12px; padding: 4px 10px;
+  }
+  .empty-msg { color: var(--muted); font-size: 13px; padding: 4px 0; }
+
+  .week-nav {
+    display: flex; gap: 8px; align-items: center; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .week-label { font-weight: 600; min-width: 200px; text-align: center; font-size: 14px; }
+  .grid-wrap { overflow-x: auto; }
+  .grid {
+    display: grid; grid-template-columns: 70px repeat(7, minmax(90px, 1fr));
+    gap: 4px; background: var(--panel); padding: 12px; border-radius: 8px;
+    border: 1px solid var(--line); margin-bottom: 20px; min-width: 700px;
+  }
+  .cell { padding: 8px 6px; border-radius: 4px; min-height: 80px; font-size: 12px; }
+  .head {
+    font-weight: 600; text-align: center; padding: 8px 4px;
+    background: #f3f4f6; min-height: auto;
+  }
+  .head small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  .time {
+    font-weight: 600; text-align: right; display: flex; align-items: center;
+    justify-content: flex-end; padding-right: 8px; min-height: auto;
+    font-size: 12px; color: var(--muted);
+  }
+  .slot { display: flex; flex-direction: column; gap: 2px; }
+  .slot.empty { background: var(--empty); }
+  .slot.low { background: var(--low); }
+  .slot.good { background: var(--good); }
+  .slot.full { background: var(--full); }
+  .slot .count { font-weight: 700; font-size: 14px; }
+  .slot .names {
+    font-size: 11px; color: var(--ink); opacity: 0.85;
+    word-break: break-word; line-height: 1.25;
+  }
+  .legend {
+    display: flex; gap: 14px; margin-bottom: 20px;
+    font-size: 12px; color: var(--muted); flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 500px; }
+  table th, table td {
+    text-align: left; padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top;
+  }
+  table th {
+    font-weight: 600; color: var(--muted); font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .names-cell { color: var(--ink); line-height: 1.5; }
+
+  .gate {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 24px; border-radius: 8px; max-width: 420px; margin: 40px auto;
+  }
+  .gate h2 { margin: 0 0 16px 0; font-size: 20px; }
+  .gate .switcher { margin-top: 16px; text-align: center; font-size: 13px; color: var(--muted); }
+
+  .wide-card {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 24px; border-radius: 8px; max-width: 760px; margin: 20px auto;
+  }
+  .wide-card h2 { margin: 0 0 4px 0; font-size: 22px; }
+  .wide-card .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 20px; line-height: 1.5; }
+  .wide-card .location { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  .admin-note {
+    background: var(--admin-soft); color: var(--admin); padding: 10px 14px;
+    border-radius: 6px; font-size: 13px; margin-bottom: 16px;
+  }
+  .config-warning {
+    background: #fef3c7; color: #92400e; padding: 16px; margin: 20px;
+    border-radius: 8px; border: 1px solid #fde68a;
+  }
+  .config-warning code {
+    background: white; padding: 2px 6px; border-radius: 3px; font-size: 12px;
+  }
+  .status { font-size: 13px; color: var(--muted); padding: 20px; text-align: center; }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    main { padding: 12px 16px; }
+    header h1 { font-size: 18px; }
+    header p { font-size: 12px; }
+    .card, .wide-card { padding: 16px; }
+    .field input, .field select, .field textarea { max-width: 100%; }
+    .row select { max-width: 100%; }
+    .two-col { grid-template-columns: 1fr; max-width: 100%; }
+    .lang-table th, .lang-table td { padding: 6px 2px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>AITECE 147 English Corner</h1>
+    <p>Volunteer Registration Form 義工登記表</p>
+  </div>
+  <div class="who" id="who-box"></div>
+</header>
+
+<main id="main">
+  <div class="gate"><div class="status">Loading…</div></div>
+</main>
+
+<!-- ===== TEMPLATES ===== -->
+
+<template id="login-tpl">
+  <div class="gate">
+    <h2>Sign in 登入</h2>
+    <div class="field">
+      <label>Email 電郵</label>
+      <input type="email" id="l-email" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label>Password 密碼</label>
+      <input type="password" id="l-pass" autocomplete="current-password" />
+    </div>
+    <div class="form-actions">
+      <button class="primary" id="l-submit">Sign in</button>
+      <button class="link-btn" id="l-forgot">Forgot password?</button>
+    </div>
+    <div id="l-msg" style="display:none"></div>
+    <div class="switcher">
+      New volunteer? <button class="link-btn" id="l-to-signup">Register here</button>
+    </div>
+  </div>
+</template>
+
+<!-- The volunteer registration form, matches the AITECE paper form -->
+<template id="signup-auth-tpl">
+  <div class="wide-card">
+    <h2>Volunteer Registration Form 義工登記表</h2>
+    <div class="location"><strong>Location 地點:</strong> 147 Temple Street, Mongkok, Kowloon 九龍廟街 147 號</div>
+    <div class="subtitle">
+      Thank you for your interest in serving with AITECE 147 English Corner!
+      Please complete this form so we can match your skills and schedule with our community activities.
+      <br>感謝您有意參與 AITECE 147 English Corner 的義工服務！請填寫以下表格，以便我們為您安排合適的服務時間及活動。
+    </div>
+
+    <!-- Section 1 -->
+    <div class="section-head">1. Personal Information | 基本資料</div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>First Name 名字<span class="req">*</span></label>
+        <input type="text" id="s-first" maxlength="40" />
+      </div>
+      <div class="field">
+        <label>Last Name 姓氏<span class="req">*</span></label>
+        <input type="text" id="s-last" maxlength="40" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Chinese Name 中文姓名 <span class="hint">(if applicable 如適用)</span></label>
+      <input type="text" id="s-chinese" maxlength="40" />
+    </div>
+
+    <div class="field">
+      <label>Preferred Name / Title 稱呼</label>
+      <input type="text" id="s-preferred" maxlength="40" placeholder="e.g. Karen / Ms. Lam / 林姑娘" />
+    </div>
+
+    <div class="field">
+      <label>WhatsApp / Mobile Number 聯絡電話<span class="req">*</span></label>
+      <input type="tel" id="s-phone" maxlength="30" placeholder="e.g. 9123 4567" />
+    </div>
+
+    <div class="field">
+      <label>Email Address 電郵地址<span class="req">*</span></label>
+      <input type="email" id="s-email" autocomplete="email" />
+    </div>
+
+    <div class="field">
+      <label>HKID Number 身份證號碼 <span class="hint">(first 4 digits only, e.g. A123 首四位，僅作記錄及保險用途)</span></label>
+      <input type="text" id="s-hkid" maxlength="4" style="max-width:140px" placeholder="A123" />
+    </div>
+
+    <!-- Section 2 -->
+    <div class="section-head">2. Language Skills | 語言能力</div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:10px">
+      Pick one level per language 每種語言請選一個程度
+    </div>
+    <div class="table-wrap">
+      <table class="lang-table">
+        <thead>
+          <tr>
+            <th>Language 語言</th>
+            <th>Native 母語</th>
+            <th>Fluent 流利</th>
+            <th>Conversational 基本會話</th>
+            <th>—</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lang-name">English 英語</td>
+            <td><input type="radio" name="lang-english" value="native"></td>
+            <td><input type="radio" name="lang-english" value="fluent"></td>
+            <td><input type="radio" name="lang-english" value="conversational"></td>
+            <td><input type="radio" name="lang-english" value=""></td>
+          </tr>
+          <tr>
+            <td class="lang-name">Cantonese 廣東話</td>
+            <td><input type="radio" name="lang-cantonese" value="native"></td>
+            <td><input type="radio" name="lang-cantonese" value="fluent"></td>
+            <td><input type="radio" name="lang-cantonese" value="conversational"></td>
+            <td><input type="radio" name="lang-cantonese" value=""></td>
+          </tr>
+          <tr>
+            <td class="lang-name">Mandarin 普通話</td>
+            <td><input type="radio" name="lang-mandarin" value="native"></td>
+            <td><input type="radio" name="lang-mandarin" value="fluent"></td>
+            <td><input type="radio" name="lang-mandarin" value="conversational"></td>
+            <td><input type="radio" name="lang-mandarin" value=""></td>
+          </tr>
+          <tr>
+            <td class="lang-name">
+              Other 其他:<br>
+              <input type="text" id="s-other-lang" maxlength="30" style="max-width:140px;margin-top:4px" />
+            </td>
+            <td><input type="radio" name="lang-other" value="native"></td>
+            <td><input type="radio" name="lang-other" value="fluent"></td>
+            <td><input type="radio" name="lang-other" value="conversational"></td>
+            <td><input type="radio" name="lang-other" value=""></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="section-head">3. Skills & Services | 專長及服務範疇</div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:10px">
+      Besides English teaching, we welcome diverse skills. 除了英語教學外，我們亦歡迎具備不同專長的朋友參與。
+    </div>
+    <div class="check-list">
+      <div class="check-row">
+        <input type="checkbox" id="s-skill-teaching" value="english_teaching">
+        <label for="s-skill-teaching">English Teaching / Conversation Practice 英語教學 / 會話練習</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="s-skill-events" value="events">
+        <label for="s-skill-events">Event & Activity Coordination 活動策劃及協助</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="s-skill-arts" value="arts">
+        <label for="s-skill-arts">Arts, Crafts & Music 藝術、手工及音樂</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="s-skill-it" value="it_admin">
+        <label for="s-skill-it">IT, Admin & Social Media 資訊科技、行政及社交媒體</label>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="s-skill-hosp" value="hospitality">
+        <label for="s-skill-hosp">Hospitality & Reception 接待及場地支援</label>
+      </div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>Other Skills / Experience 其他專長或經驗</label>
+      <textarea id="s-other-skills" maxlength="300"></textarea>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="section-head">4. Availability | 方便參與服務的時間</div>
+
+    <div class="field">
+      <label>Participation Type 參與形式</label>
+      <div class="check-list">
+        <div class="check-row">
+          <input type="radio" name="s-participation" id="s-part-regular" value="regular">
+          <label for="s-part-regular">Regular Weekly Shift 定期每週當值</label>
+        </div>
+        <div class="check-row">
+          <input type="radio" name="s-participation" id="s-part-adhoc" value="adhoc">
+          <label for="s-part-adhoc">Ad-hoc / Flexible 彈性 / 臨時支援</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Preferred Days 方便日期</label>
+      <div class="inline-days">
+        <label><input type="checkbox" value="mon" name="s-day"> Mon 一</label>
+        <label><input type="checkbox" value="tue" name="s-day"> Tue 二</label>
+        <label><input type="checkbox" value="wed" name="s-day"> Wed 三</label>
+        <label><input type="checkbox" value="thu" name="s-day"> Thu 四</label>
+        <label><input type="checkbox" value="fri" name="s-day"> Fri 五</label>
+        <label><input type="checkbox" value="sat" name="s-day"> Sat 六</label>
+        <label><input type="checkbox" value="sun" name="s-day"> Sun 日</label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Preferred Time Slots 方便時段 <span class="hint">(e.g. 2pm–5pm)</span></label>
+      <input type="text" id="s-timeslots" maxlength="80" />
+    </div>
+
+    <div class="field">
+      <label>Earliest Available Start Date 最早可開始服務</label>
+      <input type="date" id="s-startdate" style="max-width:200px" />
+    </div>
+
+    <!-- Section 5 -->
+    <div class="section-head">5. Emergency Contact & Declaration | 緊急聯絡人及聲明</div>
+
+    <div class="field">
+      <label>Emergency Contact Name 緊急聯絡人姓名<span class="req">*</span></label>
+      <input type="text" id="s-em-name" maxlength="60" />
+    </div>
+    <div class="field">
+      <label>Relationship 關係<span class="req">*</span></label>
+      <input type="text" id="s-em-rel" maxlength="40" placeholder="e.g. Spouse / Parent / Friend" />
+    </div>
+    <div class="field">
+      <label>Emergency Phone 聯絡電話<span class="req">*</span></label>
+      <input type="tel" id="s-em-phone" maxlength="30" />
+    </div>
+
+    <div class="consent-box">
+      I confirm that the information provided above is accurate, and I consent to AITECE 147 English Corner
+      using it for volunteer coordination and contact purposes.
+      <br>本人確認以上所提供資料屬實，並同意僅供 AITECE 147 English Corner 作義工安排及聯絡用途。
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Signature 簽署 <span class="hint">(type your full name)</span><span class="req">*</span></label>
+        <input type="text" id="s-sig" maxlength="80" />
+      </div>
+      <div class="field">
+        <label>Date 日期</label>
+        <input type="date" id="s-sig-date" />
+      </div>
+    </div>
+
+    <!-- Account credentials -->
+    <div class="section-head">Account Login 帳戶登入</div>
+    <div class="field">
+      <label>Password 密碼<span class="req">*</span> <span class="hint">(at least 6 characters)</span></label>
+      <input type="password" id="s-pass" autocomplete="new-password" style="max-width:260px" />
+    </div>
+
+    <div class="form-actions">
+      <button class="primary" id="s-submit">Create account &amp; submit registration 建立帳戶並提交</button>
+    </div>
+    <div id="s-msg" style="display:none"></div>
+    <div class="switcher">
+      Already registered? <button class="link-btn" id="s-to-login">Sign in</button>
+    </div>
+  </div>
+</template>
+
+<!-- Main app shell -->
+<template id="app-tpl">
+  <div class="tabs">
+    <button class="tab active" data-view="signup">Shift sign-up</button>
+    <button class="tab" data-view="dashboard">Dashboard</button>
+    <button class="tab" data-view="profile">My profile</button>
+    <button class="tab admin-tab" data-view="admin" style="display:none">Admin</button>
+  </div>
+
+  <!-- Shift sign-up -->
+  <div id="signup-view">
+    <div class="card narrow">
+      <h3>Sign up for a shift</h3>
+      <div class="field">
+        <label>Date</label>
+        <div class="row">
+          <select id="f-month"></select>
+          <select id="f-day"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <div class="row">
+          <select id="f-start"></select>
+          <span class="dash">–</span>
+          <select id="f-end"></select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="f-submit" class="primary">Sign up</button>
+      </div>
+      <div id="f-msg" style="display:none"></div>
+    </div>
+
+    <div class="card narrow">
+      <h3>Your sign-ups</h3>
+      <div id="my-list"><div class="empty-msg">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard-view" style="display:none">
+    <div class="week-nav">
+      <button id="prev-week">←</button>
+      <span class="week-label" id="week-label">Loading…</span>
+      <button id="next-week">→</button>
+      <button id="this-week">This week</button>
+    </div>
+
+    <div class="grid-wrap">
+      <div id="grid" class="grid">
+        <div class="status cell" style="grid-column: 1 / -1;">Loading…</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="swatch" style="background: var(--empty)"></span>0</div>
+      <div class="legend-item"><span class="swatch" style="background: var(--low)"></span>1</div>
+      <div class="legend-item"><span class="swatch" style="background: var(--good)"></span>2</div>
+      <div class="legend-item"><span class="swatch" style="background: var(--full)"></span>3+</div>
+    </div>
+
+    <div class="card">
+      <h3>Coverage by day</h3>
+      <div class="table-wrap">
+        <table id="day-table">
+          <thead><tr><th>Day</th><th>Volunteers</th><th>Names</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- My profile -->
+  <div id="profile-view" style="display:none">
+    <div id="profile-mount"></div>
+  </div>
+
+  <!-- Admin -->
+  <div id="admin-view" style="display:none">
+    <div class="admin-note">
+      Admin panel — you can add, remove, or manage anyone's sign-ups and view volunteer details.
+    </div>
+
+    <div class="card narrow">
+      <h3>Add a shift for someone</h3>
+      <div class="field">
+        <label>Volunteer</label>
+        <select id="a-volunteer"></select>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <div class="row">
+          <select id="a-month"></select>
+          <select id="a-day"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Time</label>
+        <div class="row">
+          <select id="a-start"></select>
+          <span class="dash">–</span>
+          <select id="a-end"></select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button id="a-submit" class="admin-btn">Add shift</button>
+      </div>
+      <div id="a-msg" style="display:none"></div>
+    </div>
+
+    <div class="card">
+      <h3>All volunteers</h3>
+      <div class="table-wrap">
+        <table id="volunteers-table">
+          <thead><tr>
+            <th>Name</th><th>Phone</th><th>Email</th>
+            <th>Languages</th><th>Skills</th>
+            <th>Emergency contact</th>
+            <th>Shifts</th><th>Admin</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>All sign-ups</h3>
+      <div class="row" style="margin-bottom:12px">
+        <label style="color:var(--muted);font-size:13px">Show:</label>
+        <select id="admin-filter" style="max-width:180px">
+          <option value="upcoming">Upcoming only</option>
+          <option value="all">All sign-ups</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="all-signups-table">
+          <thead><tr><th>Date</th><th>Time</th><th>Volunteer</th><th>Phone</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- ===== APP SCRIPT ===== -->
+<script type="module">
+// ===== FIREBASE CONFIG =====
+// Paste your project's config object here (from Firebase console → Project Settings → Your apps).
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
+};
+// ============================
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, sendPasswordResetEmail,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, updateDoc, deleteDoc,
+  collection, addDoc, onSnapshot, serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+if (firebaseConfig.apiKey === "YOUR_API_KEY") {
+  document.getElementById("main").innerHTML = `
+    <div class="config-warning">
+      <strong>Setup needed.</strong> Open <code>index.html</code> and replace
+      the <code>firebaseConfig</code> object at the top of the &lt;script&gt;
+      with the config from your Firebase project (see <code>SETUP.md</code>).
+    </div>`;
+  throw new Error("Firebase config not set");
+}
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const fsdb = getFirestore(app);
+
+const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DAY_NAMES = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const WEEKDAY_SHORT_BY_GETDAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const HOURS = [11,12,13,14,15,16,17];
+const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MAX_WEEKS_AHEAD = 4;
+
+const SKILL_LABELS = {
+  english_teaching: "English Teaching / Conversation Practice 英語教學",
+  events: "Event & Activity Coordination 活動策劃",
+  arts: "Arts, Crafts & Music 藝術手工音樂",
+  it_admin: "IT, Admin & Social Media 資訊科技行政",
+  hospitality: "Hospitality & Reception 接待及場地",
+};
+const LANG_LABELS = {
+  english: "English 英語", cantonese: "Cantonese 廣東話",
+  mandarin: "Mandarin 普通話", other: "Other 其他",
+};
+const DAY_LABELS = { mon:"Mon", tue:"Tue", wed:"Wed", thu:"Thu", fri:"Fri", sat:"Sat", sun:"Sun" };
+
+let currentUser = null;
+let myProfile = null;
+let isAdmin = false;
+let allProfiles = new Map();
+let allSignups = [];
+let dashWeekStart = getWeekStart(new Date());
+let profilesUnsub = null;
+let signupsUnsub = null;
+
+// ===== Helpers =====
+function getWeekStart(d) {
+  const nd = new Date(d);
+  nd.setHours(0,0,0,0);
+  nd.setDate(nd.getDate() - ((nd.getDay() + 6) % 7));
+  return nd;
+}
+function weeksBetween(a, b) { return Math.round((b - a) / (7*86400000)); }
+function dateKey(d) {
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+function fmtWeek(d) {
+  const end = new Date(d); end.setDate(end.getDate() + 6);
+  const opt = { month: "short", day: "numeric" };
+  const endOpt = d.getFullYear() === end.getFullYear() ? opt : { ...opt, year: "numeric" };
+  return `${d.toLocaleDateString("en-US", opt)} — ${end.toLocaleDateString("en-US", endOpt)}, ${end.getFullYear()}`;
+}
+function fmtHour(h) { const period = h >= 12 ? "pm" : "am"; return `${h > 12 ? h-12 : h} ${period}`; }
+function fmtHourRange(a, b) { return `${fmtHour(a)}–${fmtHour(b)}`; }
+function fmtDate(d) { return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+function parseDate(k) { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d); }
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function displayName(p) {
+  if (!p) return "Someone";
+  const f = (p.firstName||"").trim(), l = (p.lastName||"").trim();
+  if (f && l) return `${f} ${l[0]}.`;
+  return f || l || p.preferredName || p.email || "Someone";
+}
+function fullName(p) {
+  if (!p) return "Someone";
+  return `${(p.firstName||"").trim()} ${(p.lastName||"").trim()}`.trim() || p.preferredName || p.email || "Someone";
+}
+function validDateRange() {
+  const start = new Date(); start.setHours(0,0,0,0);
+  const end = new Date(start); end.setDate(end.getDate() + 34);
+  return { start, end };
+}
+function showMsg(id, text, ok) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = "form-msg " + (ok ? "ok" : "err");
+  el.style.display = "";
+  if (ok) setTimeout(() => { el.style.display = "none"; }, 3000);
+}
+function authErr(err) {
+  const m = (err?.code || err?.message || String(err)).replace("auth/", "");
+  const map = {
+    "invalid-email": "Email address doesn't look right.",
+    "invalid-credential": "Wrong email or password.",
+    "user-not-found": "No account with that email.",
+    "wrong-password": "Wrong password.",
+    "email-already-in-use": "An account with that email already exists.",
+    "weak-password": "Password should be at least 6 characters.",
+    "too-many-requests": "Too many attempts. Wait a moment and try again.",
+    "network-request-failed": "Network problem — check your connection.",
+  };
+  return map[m] || m;
+}
+
+// ===== Dropdowns =====
+function populateMonthDropdown(sel) {
+  const { start, end } = validDateRange();
+  const months = [];
+  let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+  const endMonth = new Date(end.getFullYear(), end.getMonth(), 1);
+  while (cur <= endMonth) {
+    months.push({ y: cur.getFullYear(), m: cur.getMonth() });
+    cur = new Date(cur.getFullYear(), cur.getMonth()+1, 1);
+  }
+  sel.innerHTML = months.map(x => `<option value="${x.y}-${x.m}">${MONTH_NAMES[x.m]} ${x.y}</option>`).join("");
+}
+function populateDayDropdown(monthSel, daySel) {
+  const { start, end } = validDateRange();
+  const [y, m] = monthSel.value.split("-").map(Number);
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const opts = [];
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(y, m, d);
+    if (date >= start && date <= end) {
+      const wk = WEEKDAY_SHORT_BY_GETDAY[date.getDay()];
+      opts.push(`<option value="${d}">${d} (${wk})</option>`);
+    }
+  }
+  daySel.innerHTML = opts.join("") || `<option value="">No days available</option>`;
+}
+function populateStartDropdown(sel) {
+  sel.innerHTML = HOURS.map(h => `<option value="${h}">${fmtHour(h)}</option>`).join("");
+}
+function populateEndDropdown(startSel, endSel) {
+  const start = parseInt(startSel.value);
+  const opts = [];
+  for (const h of HOURS) if (h+1 > start) opts.push(`<option value="${h+1}">${fmtHour(h+1)}</option>`);
+  endSel.innerHTML = opts.join("");
+}
+function setDefaultDate(monthSel, daySel, startSel, endSel) {
+  const now = new Date();
+  monthSel.value = `${now.getFullYear()}-${now.getMonth()}`;
+  populateDayDropdown(monthSel, daySel);
+  daySel.value = String(now.getDate());
+  startSel.value = "11";
+  populateEndDropdown(startSel, endSel);
+}
+
+// ===== Auth gates =====
+function renderLogin() {
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  main.appendChild(document.getElementById("login-tpl").content.cloneNode(true));
+  document.getElementById("l-submit").addEventListener("click", doLogin);
+  document.getElementById("l-forgot").addEventListener("click", doResetPassword);
+  document.getElementById("l-to-signup").addEventListener("click", renderSignupAuth);
+  document.getElementById("l-pass").addEventListener("keypress", e => { if (e.key === "Enter") doLogin(); });
+}
+function renderSignupAuth() {
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  main.appendChild(document.getElementById("signup-auth-tpl").content.cloneNode(true));
+  document.getElementById("s-sig-date").value = dateKey(new Date());
+  document.getElementById("s-startdate").value = dateKey(new Date());
+  document.getElementById("s-submit").addEventListener("click", doSignUp);
+  document.getElementById("s-to-login").addEventListener("click", renderLogin);
+}
+
+function collectRegistrationData() {
+  const g = (id) => document.getElementById(id);
+  const checks = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x => x.value);
+  const radio = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value || "";
+  return {
+    firstName: g("s-first").value.trim(),
+    lastName: g("s-last").value.trim(),
+    chineseName: g("s-chinese").value.trim(),
+    preferredName: g("s-preferred").value.trim(),
+    phone: g("s-phone").value.trim(),
+    email: g("s-email").value.trim(),
+    hkidPrefix: g("s-hkid").value.trim().toUpperCase(),
+    languages: {
+      english: radio("lang-english"),
+      cantonese: radio("lang-cantonese"),
+      mandarin: radio("lang-mandarin"),
+      other: radio("lang-other"),
+    },
+    otherLanguageName: g("s-other-lang").value.trim(),
+    skills: ["english_teaching","events","arts","it_admin","hospitality"]
+      .filter(s => g("s-skill-" + (s==="english_teaching"?"teaching":s==="events"?"events":s==="arts"?"arts":s==="it_admin"?"it":"hosp")).checked),
+    otherSkills: g("s-other-skills").value.trim(),
+    participationType: radio("s-participation"),
+    preferredDays: checks("s-day"),
+    preferredTimeSlots: g("s-timeslots").value.trim(),
+    earliestStartDate: g("s-startdate").value,
+    emergencyName: g("s-em-name").value.trim(),
+    emergencyRelationship: g("s-em-rel").value.trim(),
+    emergencyPhone: g("s-em-phone").value.trim(),
+    signatureName: g("s-sig").value.trim(),
+    signatureDate: g("s-sig-date").value,
+  };
+}
+
+function validateRegistration(d, passLen) {
+  if (!d.firstName || !d.lastName) return "First and last name are required.";
+  if (!d.phone) return "Phone number is required.";
+  if (!d.email) return "Email is required.";
+  if (passLen < 6) return "Password must be at least 6 characters.";
+  if (!d.emergencyName || !d.emergencyRelationship || !d.emergencyPhone) return "Emergency contact details are required.";
+  if (!d.signatureName) return "Signature is required.";
+  return null;
+}
+
+async function doLogin() {
+  const email = document.getElementById("l-email").value.trim();
+  const pass = document.getElementById("l-pass").value;
+  if (!email || !pass) { showMsg("l-msg", "Email and password are required.", false); return; }
+  const btn = document.getElementById("l-submit");
+  btn.disabled = true;
+  try {
+    await signInWithEmailAndPassword(auth, email, pass);
+  } catch (err) {
+    showMsg("l-msg", authErr(err), false);
+    btn.disabled = false;
+  }
+}
+
+async function doSignUp() {
+  const data = collectRegistrationData();
+  const pass = document.getElementById("s-pass").value;
+  const errMsg = validateRegistration(data, pass.length);
+  if (errMsg) { showMsg("s-msg", errMsg, false); return; }
+
+  const btn = document.getElementById("s-submit");
+  btn.disabled = true;
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, data.email, pass);
+    await setDoc(doc(fsdb, "profiles", cred.user.uid), {
+      userId: cred.user.uid,
+      ...data,
+      isAdmin: false,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    showMsg("s-msg", authErr(err), false);
+    btn.disabled = false;
+  }
+}
+
+async function doResetPassword() {
+  const email = document.getElementById("l-email").value.trim();
+  if (!email) { showMsg("l-msg", "Enter your email first.", false); return; }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMsg("l-msg", "Password reset email sent.", true);
+  } catch (err) {
+    showMsg("l-msg", authErr(err), false);
+  }
+}
+
+async function doSignOut() {
+  if (profilesUnsub) { profilesUnsub(); profilesUnsub = null; }
+  if (signupsUnsub) { signupsUnsub(); signupsUnsub = null; }
+  allProfiles = new Map();
+  allSignups = [];
+  await signOut(auth);
+}
+
+// ===== Profile view/edit =====
+function renderProfileView() {
+  const mount = document.getElementById("profile-mount");
+  if (!mount || !myProfile) return;
+  const p = myProfile;
+  const langs = Object.entries(p.languages || {})
+    .filter(([_, lvl]) => lvl)
+    .map(([k, lvl]) => `${LANG_LABELS[k] || k}${k==='other' && p.otherLanguageName ? ` (${escapeHtml(p.otherLanguageName)})`:''} — ${lvl}`)
+    .join("<br>") || "—";
+  const skills = (p.skills || []).map(s => SKILL_LABELS[s] || s).join("<br>") || "—";
+  const days = (p.preferredDays || []).map(d => DAY_LABELS[d] || d).join(", ") || "—";
+
+  mount.innerHTML = `
+    <div class="card">
+      <h3>Your profile 您的資料</h3>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Name 姓名</th><td>${escapeHtml(fullName(p))}${p.chineseName ? ` / ${escapeHtml(p.chineseName)}`:''}</td></tr>
+          <tr><th>Preferred name 稱呼</th><td>${escapeHtml(p.preferredName || "—")}</td></tr>
+          <tr><th>Phone 電話</th><td>${escapeHtml(p.phone || "—")}</td></tr>
+          <tr><th>Email 電郵</th><td>${escapeHtml(p.email || "—")}</td></tr>
+          <tr><th>HKID (first 4)</th><td>${escapeHtml(p.hkidPrefix || "—")}</td></tr>
+          <tr><th>Languages 語言</th><td class="names-cell">${langs}</td></tr>
+          <tr><th>Skills 專長</th><td class="names-cell">${skills}${p.otherSkills ? `<br><em style="color:var(--muted)">Other: ${escapeHtml(p.otherSkills)}</em>`:''}</td></tr>
+          <tr><th>Participation 參與形式</th><td>${escapeHtml(p.participationType || "—")}</td></tr>
+          <tr><th>Preferred days 方便日期</th><td>${days}</td></tr>
+          <tr><th>Preferred time 方便時段</th><td>${escapeHtml(p.preferredTimeSlots || "—")}</td></tr>
+          <tr><th>Earliest start 最早可開始</th><td>${escapeHtml(p.earliestStartDate || "—")}</td></tr>
+          <tr><th>Emergency contact 緊急聯絡人</th><td>${escapeHtml(p.emergencyName || "—")} (${escapeHtml(p.emergencyRelationship || "—")}) — ${escapeHtml(p.emergencyPhone || "—")}</td></tr>
+        </table>
+      </div>
+      <div class="form-actions">
+        <button class="primary" id="edit-profile-btn">Edit profile 編輯資料</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("edit-profile-btn").addEventListener("click", renderProfileEdit);
+}
+
+function renderProfileEdit() {
+  const mount = document.getElementById("profile-mount");
+  if (!mount) return;
+  // Reuse the registration template, pre-filled, without password + without "create account"
+  mount.innerHTML = "";
+  const node = document.getElementById("signup-auth-tpl").content.cloneNode(true);
+  mount.appendChild(node);
+
+  // Remove account section (password) and hide signup-only bits
+  const p = myProfile || {};
+  const g = (id) => document.getElementById(id);
+  g("s-first").value = p.firstName || "";
+  g("s-last").value = p.lastName || "";
+  g("s-chinese").value = p.chineseName || "";
+  g("s-preferred").value = p.preferredName || "";
+  g("s-phone").value = p.phone || "";
+  g("s-email").value = p.email || "";
+  g("s-email").disabled = true; // email is tied to auth
+  g("s-hkid").value = p.hkidPrefix || "";
+  g("s-other-lang").value = p.otherLanguageName || "";
+  for (const [lang, lvl] of Object.entries(p.languages || {})) {
+    if (!lvl) continue;
+    const r = document.querySelector(`input[name="lang-${lang}"][value="${lvl}"]`);
+    if (r) r.checked = true;
+  }
+  const skillMap = { english_teaching: "s-skill-teaching", events: "s-skill-events", arts: "s-skill-arts", it_admin: "s-skill-it", hospitality: "s-skill-hosp" };
+  for (const s of (p.skills || [])) {
+    const el = g(skillMap[s]);
+    if (el) el.checked = true;
+  }
+  g("s-other-skills").value = p.otherSkills || "";
+  if (p.participationType) {
+    const r = document.querySelector(`input[name="s-participation"][value="${p.participationType}"]`);
+    if (r) r.checked = true;
+  }
+  for (const d of (p.preferredDays || [])) {
+    const cb = document.querySelector(`input[name="s-day"][value="${d}"]`);
+    if (cb) cb.checked = true;
+  }
+  g("s-timeslots").value = p.preferredTimeSlots || "";
+  g("s-startdate").value = p.earliestStartDate || dateKey(new Date());
+  g("s-em-name").value = p.emergencyName || "";
+  g("s-em-rel").value = p.emergencyRelationship || "";
+  g("s-em-phone").value = p.emergencyPhone || "";
+  g("s-sig").value = p.signatureName || fullName(p);
+  g("s-sig-date").value = dateKey(new Date());
+
+  // Hide password field & switcher, change button text
+  const passField = g("s-pass").closest(".field");
+  if (passField) passField.style.display = "none";
+  const accountHead = [...mount.querySelectorAll(".section-head")].pop();
+  if (accountHead && accountHead.textContent.includes("Account")) accountHead.style.display = "none";
+  const switcher = mount.querySelector(".switcher");
+  if (switcher) switcher.style.display = "none";
+  const submit = g("s-submit");
+  submit.textContent = "Save changes 儲存";
+  submit.replaceWith(submit.cloneNode(true));
+  const newSubmit = g("s-submit");
+  newSubmit.addEventListener("click", saveProfileEdit);
+
+  const cancel = document.createElement("button");
+  cancel.textContent = "Cancel";
+  cancel.addEventListener("click", renderProfileView);
+  newSubmit.parentElement.appendChild(cancel);
+}
+
+async function saveProfileEdit() {
+  const data = collectRegistrationData();
+  // Keep original email (can't change via this form)
+  data.email = myProfile.email || data.email;
+  if (!data.firstName || !data.lastName) { showMsg("s-msg", "First and last name are required.", false); return; }
+  if (!data.phone) { showMsg("s-msg", "Phone number is required.", false); return; }
+  if (!data.emergencyName || !data.emergencyRelationship || !data.emergencyPhone) { showMsg("s-msg", "Emergency contact details are required.", false); return; }
+  const btn = document.getElementById("s-submit");
+  btn.disabled = true;
+  try {
+    await updateDoc(doc(fsdb, "profiles", currentUser.uid), { ...data, updatedAt: serverTimestamp() });
+    showMsg("s-msg", "Profile saved.", true);
+    setTimeout(renderProfileView, 800);
+  } catch (err) {
+    console.error(err);
+    showMsg("s-msg", "Could not save: " + (err?.message || err), false);
+    btn.disabled = false;
+  }
+}
+
+// ===== App mount =====
+let currentView = "signup";
+
+function mountApp() {
+  const main = document.getElementById("main");
+  main.innerHTML = "";
+  main.appendChild(document.getElementById("app-tpl").content.cloneNode(true));
+
+  document.querySelectorAll(".tab").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+      currentView = t.dataset.view;
+      document.getElementById("signup-view").style.display = currentView === "signup" ? "" : "none";
+      document.getElementById("dashboard-view").style.display = currentView === "dashboard" ? "" : "none";
+      document.getElementById("profile-view").style.display = currentView === "profile" ? "" : "none";
+      document.getElementById("admin-view").style.display = currentView === "admin" ? "" : "none";
+      if (currentView === "profile") renderProfileView();
+      if (currentView === "admin") renderAdmin();
+    });
+  });
+  if (isAdmin) document.querySelector('.tab[data-view="admin"]').style.display = "";
+
+  const monthSel = document.getElementById("f-month");
+  const daySel = document.getElementById("f-day");
+  const startSel = document.getElementById("f-start");
+  const endSel = document.getElementById("f-end");
+  populateMonthDropdown(monthSel);
+  populateStartDropdown(startSel);
+  setDefaultDate(monthSel, daySel, startSel, endSel);
+  monthSel.addEventListener("change", () => populateDayDropdown(monthSel, daySel));
+  startSel.addEventListener("change", () => populateEndDropdown(startSel, endSel));
+  document.getElementById("f-submit").addEventListener("click", submitSelfSignup);
+
+  document.getElementById("prev-week").addEventListener("click", () => {
+    const d = new Date(dashWeekStart); d.setDate(d.getDate() - 7); dashWeekStart = d; renderDashboard();
+  });
+  document.getElementById("next-week").addEventListener("click", () => {
+    const d = new Date(dashWeekStart); d.setDate(d.getDate() + 7); dashWeekStart = d; renderDashboard();
+  });
+  document.getElementById("this-week").addEventListener("click", () => {
+    dashWeekStart = getWeekStart(new Date()); renderDashboard();
+  });
+
+  if (isAdmin) {
+    const am = document.getElementById("a-month"),
+          ad = document.getElementById("a-day"),
+          as_ = document.getElementById("a-start"),
+          ae = document.getElementById("a-end");
+    populateMonthDropdown(am);
+    populateStartDropdown(as_);
+    setDefaultDate(am, ad, as_, ae);
+    am.addEventListener("change", () => populateDayDropdown(am, ad));
+    as_.addEventListener("change", () => populateEndDropdown(as_, ae));
+    document.getElementById("a-submit").addEventListener("click", submitAdminSignup);
+    document.getElementById("admin-filter").addEventListener("change", renderAdmin);
+  }
+
+  renderAll();
+}
+
+function renderWho() {
+  const box = document.getElementById("who-box");
+  if (!currentUser || !myProfile) { box.innerHTML = ""; return; }
+  box.innerHTML = `
+    Signed in as <strong>${escapeHtml(fullName(myProfile))}</strong>${isAdmin ? '<span class="admin-badge">Admin</span>' : ''}
+    <br><button class="link-btn" id="signout-btn">Sign out</button>
+  `;
+  document.getElementById("signout-btn").addEventListener("click", doSignOut);
+}
+
+function renderMySignups() {
+  const list = document.getElementById("my-list");
+  if (!list) return;
+  const mine = allSignups
+    .filter(s => s.userId === currentUser.uid)
+    .sort((a,b) => (a.date||"").localeCompare(b.date||"") || a.startHour - b.startHour);
+  if (mine.length === 0) {
+    list.innerHTML = `<div class="empty-msg">No sign-ups yet.</div>`;
+    return;
+  }
+  list.innerHTML = mine.map(s => {
+    const d = parseDate(s.date);
+    return `<div class="mine-row">
+      <div>${fmtDate(d)} · ${fmtHourRange(s.startHour, s.endHour)}</div>
+      <button class="remove" data-id="${escapeHtml(s._id)}">Remove</button>
+    </div>`;
+  }).join("");
+  list.querySelectorAll(".remove").forEach(b => {
+    b.addEventListener("click", () => removeSignup(b.dataset.id, b, "f-msg"));
+  });
+}
+
+function updateWeekNavButtons() {
+  const today = getWeekStart(new Date());
+  const offset = weeksBetween(today, dashWeekStart);
+  document.getElementById("prev-week").disabled = offset <= 0;
+  document.getElementById("next-week").disabled = offset >= MAX_WEEKS_AHEAD;
+}
+
+function renderDashboard() {
+  const label = document.getElementById("week-label");
+  if (!label) return;
+  label.textContent = fmtWeek(dashWeekStart);
+  updateWeekNavButtons();
+
+  const weekDates = Array.from({length:7}, (_,i) => {
+    const d = new Date(dashWeekStart); d.setDate(d.getDate() + i); return d;
+  });
+  const weekKeys = weekDates.map(dateKey);
+  const inWeek = allSignups.filter(s => weekKeys.includes(s.date));
+
+  const buckets = new Map();
+  for (const s of inWeek) {
+    const dayIdx = weekKeys.indexOf(s.date);
+    for (let h = s.startHour; h < s.endHour; h++) {
+      const k = `${dayIdx}_${h}`;
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(s.displayName || displayName(s));
+    }
+  }
+
+  const parts = [];
+  parts.push(`<div class="cell head"></div>`);
+  for (let d = 0; d < 7; d++) {
+    const dd = weekDates[d];
+    parts.push(`<div class="cell head">${DAYS[d]}<small>${dd.getMonth()+1}/${dd.getDate()}</small></div>`);
+  }
+  for (const h of HOURS) {
+    parts.push(`<div class="cell time">${fmtHourRange(h, h+1)}</div>`);
+    for (let d = 0; d < 7; d++) {
+      const names = buckets.get(`${d}_${h}`) || [];
+      const count = names.length;
+      let cls = "empty";
+      if (count === 1) cls = "low";
+      else if (count === 2) cls = "good";
+      else if (count >= 3) cls = "full";
+      parts.push(`<div class="cell slot ${cls}"><div class="count">${count}</div><div class="names">${names.map(escapeHtml).join(", ")}</div></div>`);
+    }
+  }
+  document.getElementById("grid").innerHTML = parts.join("");
+
+  const tbody = document.querySelector("#day-table tbody");
+  tbody.innerHTML = weekDates.map((dd, d) => {
+    const daySignups = inWeek.filter(s => s.date === weekKeys[d]);
+    const perPerson = new Map();
+    for (const s of daySignups) {
+      const name = s.displayName || displayName(s);
+      if (!perPerson.has(s.userId)) perPerson.set(s.userId, { name, ranges: [] });
+      perPerson.get(s.userId).ranges.push(fmtHourRange(s.startHour, s.endHour));
+    }
+    const names = [...perPerson.values()]
+      .map(p => `${escapeHtml(p.name)} <span style="color:var(--muted);font-size:12px">(${p.ranges.join(", ")})</span>`)
+      .join("<br>");
+    return `<tr>
+      <td><strong>${DAY_NAMES[d]}</strong><div style="color:var(--muted);font-size:12px">${dd.getMonth()+1}/${dd.getDate()}</div></td>
+      <td>${perPerson.size}</td>
+      <td class="names-cell">${names || '<span style="color:var(--muted)">—</span>'}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderAdmin() {
+  if (!isAdmin) return;
+
+  const vsel = document.getElementById("a-volunteer");
+  if (vsel) {
+    const profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+    const prev = vsel.value;
+    vsel.innerHTML = profiles.length === 0
+      ? `<option value="">No volunteers yet</option>`
+      : profiles.map(p => `<option value="${escapeHtml(p.userId)}">${escapeHtml(fullName(p))}</option>`).join("");
+    if (prev && profiles.some(p => p.userId === prev)) vsel.value = prev;
+  }
+
+  const vtbody = document.querySelector("#volunteers-table tbody");
+  if (vtbody) {
+    const profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+    const counts = new Map();
+    for (const s of allSignups) counts.set(s.userId, (counts.get(s.userId) || 0) + 1);
+    vtbody.innerHTML = profiles.length === 0
+      ? `<tr><td colspan="8" class="empty-msg">No volunteers yet.</td></tr>`
+      : profiles.map(p => {
+          const langs = Object.entries(p.languages || {})
+            .filter(([_, lvl]) => lvl)
+            .map(([k, lvl]) => `${(LANG_LABELS[k]||k).split(' ')[0]}:${lvl[0]}`)
+            .join(", ") || "—";
+          const skills = (p.skills || []).map(s => (SKILL_LABELS[s]||s).split(' ')[0]).join(", ") || "—";
+          const em = p.emergencyName ? `${escapeHtml(p.emergencyName)} (${escapeHtml(p.emergencyRelationship||"")})<br>${escapeHtml(p.emergencyPhone||"")}` : "—";
+          return `<tr>
+            <td>${escapeHtml(fullName(p))}${p.chineseName ? `<br><span style="color:var(--muted);font-size:12px">${escapeHtml(p.chineseName)}</span>`:''}</td>
+            <td>${escapeHtml(p.phone || "—")}</td>
+            <td>${escapeHtml(p.email || "—")}</td>
+            <td style="font-size:12px">${escapeHtml(langs)}</td>
+            <td style="font-size:12px">${escapeHtml(skills)}</td>
+            <td style="font-size:12px">${em}</td>
+            <td>${counts.get(p.userId) || 0}</td>
+            <td>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+                <input type="checkbox" class="admin-toggle" data-uid="${escapeHtml(p.userId)}" ${p.isAdmin ? 'checked' : ''} ${p.userId === currentUser.uid ? 'disabled' : ''}/>
+                <span>${p.isAdmin ? 'Admin' : 'Volunteer'}</span>
+              </label>
+            </td>
+          </tr>`;
+        }).join("");
+    vtbody.querySelectorAll(".admin-toggle").forEach(cb => {
+      cb.addEventListener("change", () => toggleAdmin(cb.dataset.uid, cb.checked, cb));
+    });
+  }
+
+  const tbody = document.querySelector("#all-signups-table tbody");
+  if (tbody) {
+    const filter = document.getElementById("admin-filter").value;
+    const todayKey = dateKey(new Date());
+    let list = allSignups.slice();
+    if (filter === "upcoming") list = list.filter(s => s.date >= todayKey);
+    list.sort((a,b) => (a.date||"").localeCompare(b.date||"") || a.startHour - b.startHour);
+    tbody.innerHTML = list.length === 0
+      ? `<tr><td colspan="5" class="empty-msg">No sign-ups.</td></tr>`
+      : list.map(s => {
+          const p = allProfiles.get(s.userId);
+          const name = p ? fullName(p) : (s.firstName && s.lastName ? `${s.firstName} ${s.lastName}` : (s.displayName || "Unknown"));
+          const phone = p?.phone || s.phone || "—";
+          const d = parseDate(s.date);
+          return `<tr>
+            <td>${fmtDate(d)}</td>
+            <td>${fmtHourRange(s.startHour, s.endHour)}</td>
+            <td>${escapeHtml(name)}</td>
+            <td>${escapeHtml(phone)}</td>
+            <td><button class="remove" data-id="${escapeHtml(s._id)}">Delete</button></td>
+          </tr>`;
+        }).join("");
+    tbody.querySelectorAll(".remove").forEach(b => {
+      b.addEventListener("click", () => removeSignup(b.dataset.id, b, "a-msg"));
+    });
+  }
+}
+
+function renderAll() {
+  renderWho();
+  renderMySignups();
+  renderDashboard();
+  renderAdmin();
+}
+
+// ===== Actions =====
+async function submitSelfSignup() {
+  const monthVal = document.getElementById("f-month").value;
+  const dayVal = document.getElementById("f-day").value;
+  const startVal = document.getElementById("f-start").value;
+  const endVal = document.getElementById("f-end").value;
+  if (!monthVal || !dayVal || !startVal || !endVal) { showMsg("f-msg", "Pick a date and time.", false); return; }
+  const [y, m] = monthVal.split("-").map(Number);
+  const date = new Date(y, m, parseInt(dayVal));
+  const startHour = parseInt(startVal);
+  const endHour = parseInt(endVal);
+  if (endHour <= startHour) { showMsg("f-msg", "End time must be after start time.", false); return; }
+  const { start: rs, end: re } = validDateRange();
+  if (date < rs || date > re) { showMsg("f-msg", "Date must be within the next 5 weeks.", false); return; }
+  const btn = document.getElementById("f-submit");
+  btn.disabled = true;
+  try {
+    await addDoc(collection(fsdb, "signups"), {
+      userId: currentUser.uid,
+      firstName: myProfile.firstName,
+      lastName: myProfile.lastName,
+      phone: myProfile.phone,
+      email: myProfile.email || currentUser.email,
+      displayName: displayName(myProfile),
+      date: dateKey(date),
+      startHour, endHour,
+      createdAt: serverTimestamp(),
+    });
+    showMsg("f-msg", `Signed up: ${fmtDate(date)}, ${fmtHourRange(startHour, endHour)}.`, true);
+  } catch (err) {
+    console.error(err);
+    showMsg("f-msg", "Could not sign up: " + (err?.message || err), false);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function submitAdminSignup() {
+  const volId = document.getElementById("a-volunteer").value;
+  if (!volId) { showMsg("a-msg", "Pick a volunteer.", false); return; }
+  const p = allProfiles.get(volId);
+  if (!p) { showMsg("a-msg", "Profile not found.", false); return; }
+  const monthVal = document.getElementById("a-month").value;
+  const dayVal = document.getElementById("a-day").value;
+  const startVal = document.getElementById("a-start").value;
+  const endVal = document.getElementById("a-end").value;
+  if (!monthVal || !dayVal || !startVal || !endVal) { showMsg("a-msg", "Pick a date and time.", false); return; }
+  const [y, m] = monthVal.split("-").map(Number);
+  const date = new Date(y, m, parseInt(dayVal));
+  const startHour = parseInt(startVal);
+  const endHour = parseInt(endVal);
+  if (endHour <= startHour) { showMsg("a-msg", "End time must be after start time.", false); return; }
+  const btn = document.getElementById("a-submit");
+  btn.disabled = true;
+  try {
+    await addDoc(collection(fsdb, "signups"), {
+      userId: volId,
+      firstName: p.firstName,
+      lastName: p.lastName,
+      phone: p.phone,
+      email: p.email || "",
+      displayName: displayName(p),
+      date: dateKey(date),
+      startHour, endHour,
+      createdAt: serverTimestamp(),
+      addedByAdmin: currentUser.uid,
+    });
+    showMsg("a-msg", `Added: ${fullName(p)} on ${fmtDate(date)}, ${fmtHourRange(startHour, endHour)}.`, true);
+  } catch (err) {
+    console.error(err);
+    showMsg("a-msg", "Could not add: " + (err?.message || err), false);
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function removeSignup(id, btn, msgId) {
+  if (!id) { showMsg(msgId, "Missing id.", false); return; }
+  if (btn) { btn.disabled = true; btn.textContent = "..."; }
+  try {
+    await deleteDoc(doc(fsdb, "signups", id));
+    showMsg(msgId, "Removed.", true);
+  } catch (err) {
+    console.error(err);
+    showMsg(msgId, "Could not remove: " + (err?.message || err), false);
+    if (btn) { btn.disabled = false; btn.textContent = msgId === "a-msg" ? "Delete" : "Remove"; }
+  }
+}
+
+async function toggleAdmin(uid, newValue, cb) {
+  cb.disabled = true;
+  try {
+    await updateDoc(doc(fsdb, "profiles", uid), { isAdmin: !!newValue });
+  } catch (err) {
+    console.error(err);
+    cb.checked = !newValue;
+    alert("Could not update: " + (err?.message || err));
+  } finally {
+    cb.disabled = false;
+  }
+}
+
+// ===== Auth state =====
+onAuthStateChanged(auth, async (u) => {
+  if (profilesUnsub) { profilesUnsub(); profilesUnsub = null; }
+  if (signupsUnsub) { signupsUnsub(); signupsUnsub = null; }
+  allProfiles = new Map();
+  allSignups = [];
+  myProfile = null;
+  isAdmin = false;
+  currentUser = u;
+
+  if (!u) {
+    document.getElementById("who-box").innerHTML = "";
+    renderLogin();
+    return;
+  }
+
+  document.getElementById("main").innerHTML = `<div class="gate"><div class="status">Loading your data…</div></div>`;
+
+  profilesUnsub = onSnapshot(collection(fsdb, "profiles"), (snap) => {
+    const m = new Map();
+    snap.forEach(d => {
+      const data = d.data();
+      if (data?.userId) m.set(data.userId, data);
+    });
+    allProfiles = m;
+    const prev = myProfile;
+    myProfile = allProfiles.get(u.uid) || null;
+    isAdmin = !!myProfile?.isAdmin;
+
+    if (!myProfile) {
+      document.getElementById("main").innerHTML = `<div class="gate"><div class="status">Finishing setup…</div></div>`;
+      return;
+    }
+
+    if (!prev) {
+      mountApp();
+    } else {
+      renderAll();
+    }
+  }, (err) => {
+    console.error("profiles subscription failed", err);
+    document.getElementById("main").innerHTML = `<div class="gate"><div class="status">Could not load profiles: ${escapeHtml(err.message)}</div></div>`;
+  });
+
+  signupsUnsub = onSnapshot(collection(fsdb, "signups"), (snap) => {
+    const rows = [];
+    snap.forEach(d => rows.push({ _id: d.id, ...d.data() }));
+    allSignups = rows;
+    if (myProfile) renderAll();
+  }, (err) => {
+    console.error("signups subscription failed", err);
+  });
+});
+</script>
+</body>
+</html>
