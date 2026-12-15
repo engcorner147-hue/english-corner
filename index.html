@@ -643,6 +643,17 @@
     </div>
 
     <div class="card narrow">
+      <h3>Add a volunteer manually 手動新增義工</h3>
+      <div class="subtitle" style="color:var(--muted);font-size:13px;margin-bottom:12px">
+        For volunteers who filled a paper form. You enter their details and set an initial password to share with them.
+        以紙本登記的義工適用。您填寫資料並設定初始密碼，再交給義工。
+      </div>
+      <div class="form-actions">
+        <button id="open-add-volunteer" class="admin-btn">+ Add volunteer from paper form</button>
+      </div>
+    </div>
+
+    <div class="card narrow">
       <h3>Add a shift for someone</h3>
       <div class="field">
         <label>Volunteer</label>
@@ -711,15 +722,13 @@
 <script type="module">
 // ===== FIREBASE CONFIG =====
 // Paste your project's config object here (from Firebase console → Project Settings → Your apps).
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD0tzuWSK35NtGIBZgVONeHPyR3CrAe3dE",
-  authDomain: "english-corner-9d2a3.firebaseapp.com",
-  projectId: "english-corner-9d2a3",
-  storageBucket: "english-corner-9d2a3.firebasestorage.app",
-  messagingSenderId: "656922223473",
-  appId: "1:656922223473:web:9d2e37994352b8b6fe4cd0",
-  measurementId: "G-LSCY23C515"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 // ============================
 
@@ -747,6 +756,12 @@ if (firebaseConfig.apiKey === "YOUR_API_KEY") {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const fsdb = getFirestore(app);
+
+// Secondary Firebase app — used so admin can create accounts for others
+// without being signed out of their own session.
+const secondaryApp = initializeApp(firebaseConfig, "secondary");
+const secondaryAuth = getAuth(secondaryApp);
+const secondaryFsdb = getFirestore(secondaryApp);
 
 const DAYS = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const DAY_NAMES = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
@@ -1185,6 +1200,7 @@ function mountApp() {
     as_.addEventListener("change", () => populateEndDropdown(as_, ae));
     document.getElementById("a-submit").addEventListener("click", submitAdminSignup);
     document.getElementById("admin-filter").addEventListener("change", renderAdmin);
+    document.getElementById("open-add-volunteer").addEventListener("click", openAddVolunteerModal);
   }
 
   renderAll();
@@ -1642,6 +1658,154 @@ function exportVolunteersCsv() {
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+}
+
+// ===== Admin: manual volunteer creation =====
+function randomPassword(len = 10) {
+  // Letters + digits, no ambiguous chars
+  const chars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let out = "";
+  const arr = new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+  return out;
+}
+
+function openAddVolunteerModal() {
+  const modal = document.getElementById("detail-modal");
+  const content = document.getElementById("detail-modal-content");
+  // Reuse registration template
+  content.innerHTML = "";
+  content.appendChild(document.getElementById("signup-auth-tpl").content.cloneNode(true));
+
+  // Close button
+  const closeBtn = document.createElement("button");
+  closeBtn.className = "close-x";
+  closeBtn.textContent = "×";
+  closeBtn.addEventListener("click", closeDetailModal);
+  content.prepend(closeBtn);
+
+  // Rewrite header text for admin context
+  const h2 = content.querySelector("h2");
+  if (h2) h2.textContent = "Add volunteer from paper form 從紙本登記新增義工";
+  const subtitle = content.querySelector(".subtitle");
+  if (subtitle) subtitle.innerHTML = "Fill in details from the paper form. You set the initial password and share it with the volunteer.<br>請按紙本資料填寫，並設定初始密碼後交給義工。";
+
+  // Hide the "Already registered?" switcher
+  const switcher = content.querySelector(".switcher");
+  if (switcher) switcher.style.display = "none";
+
+  // Default signature date = today
+  const sigDate = content.querySelector("#s-sig-date");
+  if (sigDate) sigDate.value = dateKey(new Date());
+  const startDate = content.querySelector("#s-startdate");
+  if (startDate) startDate.value = dateKey(new Date());
+
+  // Change the Account Login section label to "Initial password"
+  const accountHead = [...content.querySelectorAll(".section-head")].pop();
+  if (accountHead && accountHead.textContent.includes("Account")) {
+    accountHead.textContent = "Initial Password 初始密碼";
+  }
+  const passField = content.querySelector("#s-pass").closest(".field");
+  if (passField) {
+    passField.innerHTML = `
+      <label>Initial password 初始密碼<span class="req">*</span> <span class="hint">(share this with the volunteer)</span></label>
+      <div class="row" style="align-items:flex-start">
+        <input type="text" id="s-pass" maxlength="40" style="max-width:220px;font-family:monospace" />
+        <button type="button" id="gen-pass" style="padding:8px 12px">Generate</button>
+      </div>
+      <div style="color:var(--muted);font-size:12px;margin-top:4px">
+        At least 6 characters. Volunteer can change it later.
+      </div>
+    `;
+    content.querySelector("#gen-pass").addEventListener("click", () => {
+      content.querySelector("#s-pass").value = randomPassword(10);
+    });
+  }
+
+  // Replace the submit button handler + text
+  const submit = content.querySelector("#s-submit");
+  submit.textContent = "Create account 建立帳戶";
+  submit.classList.remove("primary");
+  submit.classList.add("admin-btn");
+  submit.addEventListener("click", doAdminCreateVolunteer);
+
+  modal.classList.add("show");
+  modal.addEventListener("click", modalBackdropClick);
+}
+
+async function doAdminCreateVolunteer() {
+  const data = collectRegistrationData();
+  const pass = document.getElementById("s-pass").value;
+  if (!data.firstName || !data.lastName) { showMsg("s-msg", "First and last name are required.", false); return; }
+  if (!data.email) { showMsg("s-msg", "Email is required (it's the login).", false); return; }
+  if (!data.phone) { showMsg("s-msg", "Phone is required.", false); return; }
+  if (pass.length < 6) { showMsg("s-msg", "Password must be at least 6 characters.", false); return; }
+  if (!data.emergencyName || !data.emergencyRelationship || !data.emergencyPhone) {
+    showMsg("s-msg", "Emergency contact details are required.", false); return;
+  }
+
+  const btn = document.getElementById("s-submit");
+  btn.disabled = true;
+  try {
+    // Use secondary auth so admin stays signed in on the main app
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, data.email, pass);
+    await setDoc(doc(secondaryFsdb, "profiles", cred.user.uid), {
+      userId: cred.user.uid,
+      ...data,
+      isAdmin: false,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      createdByAdmin: currentUser.uid,
+    });
+    await signOut(secondaryAuth);
+    showAdminCreateSuccess(data.email, pass, fullName(data));
+  } catch (err) {
+    console.error(err);
+    showMsg("s-msg", authErr(err), false);
+    btn.disabled = false;
+  }
+}
+
+function showAdminCreateSuccess(email, pass, name) {
+  const content = document.getElementById("detail-modal-content");
+  content.innerHTML = `
+    <button class="close-x" id="success-close">×</button>
+    <h3>Account created ✓</h3>
+    <div class="modal-subtitle">${escapeHtml(name)} is now registered. Share these credentials with them.</div>
+
+    <div class="detail-section" style="border-top:none;margin-top:4px">
+      <h4>Login details to share</h4>
+      <dl class="detail-grid">
+        <dt>Email 電郵</dt><dd><code style="font-family:monospace;background:#f3f4f6;padding:2px 6px;border-radius:3px">${escapeHtml(email)}</code></dd>
+        <dt>Password 密碼</dt><dd><code style="font-family:monospace;background:#f3f4f6;padding:2px 6px;border-radius:3px">${escapeHtml(pass)}</code></dd>
+        <dt>App URL 網址</dt><dd><code style="font-family:monospace;background:#f3f4f6;padding:2px 6px;border-radius:3px;font-size:12px">${escapeHtml(location.origin + location.pathname)}</code></dd>
+      </dl>
+    </div>
+
+    <div class="detail-section">
+      <div style="font-size:13px;color:var(--muted);line-height:1.5">
+        <strong>Tip:</strong> send this by WhatsApp to the volunteer. Tell them to change the password after first login via <em>My profile → (sign-in password reset)</em> or by using "Forgot password?" on the sign-in screen.
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="primary" id="copy-credentials">Copy credentials</button>
+      <button id="close-success">Done</button>
+    </div>
+    <div id="copy-msg" style="display:none"></div>
+  `;
+  document.getElementById("success-close").addEventListener("click", closeDetailModal);
+  document.getElementById("close-success").addEventListener("click", closeDetailModal);
+  document.getElementById("copy-credentials").addEventListener("click", async () => {
+    const text = `AITECE 147 English Corner volunteer login\n\nEmail: ${email}\nPassword: ${pass}\nApp: ${location.origin + location.pathname}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      showMsg("copy-msg", "Copied to clipboard.", true);
+    } catch (e) {
+      showMsg("copy-msg", "Could not copy — select the text manually.", false);
+    }
+  });
 }
 
 // ===== Auth state =====
