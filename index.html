@@ -345,6 +345,54 @@
       <br>感謝您有意參與 AITECE 147 English Corner 的義工服務！請填寫以下表格，以便我們為您安排合適的服務時間及活動。
     </div>
 
+    <!-- Privacy Notice -->
+    <div class="section-head" style="color:var(--admin)">Privacy Notice | 私隱聲明</div>
+    <div class="consent-box" style="background:#fdf4ff;border-color:#e9d5ff;color:var(--ink);font-size:13px;line-height:1.55">
+      <strong>How we use your information | 資料用途</strong><br>
+      The information you provide is collected by AITECE 147 English Corner for:
+      <br>本表格所收集的資料，AITECE 147 English Corner 將用於以下用途：
+      <ul style="margin:6px 0 10px 18px;padding:0">
+        <li>Volunteer coordination and scheduling 義工安排及當值編排</li>
+        <li>Contacting you about shifts, activities, and updates 聯絡您有關當值、活動及最新消息</li>
+        <li>Emergency contact in case of incidents 遇有事故時聯絡緊急聯絡人</li>
+        <li>Insurance and recordkeeping (HKID first 4 digits only) 保險及記錄用途（身份證首 4 位）</li>
+      </ul>
+
+      <strong>Who sees your data | 誰可查看</strong><br>
+      • AITECE 147 coordinators (admins) see your full profile.<br>
+        AITECE 147 統籌人（管理員）可查看您的完整資料。<br>
+      • Other signed-in volunteers see only your first name and last initial on the shift roster, next to shifts you signed up for.<br>
+        其他已登記義工只會在當值表上看到您的名字及姓氏首字母。<br><br>
+
+      <strong>Where your data is stored | 資料存放地點</strong><br>
+      Data is stored securely on Google Firebase (Hong Kong region).
+      <br>資料儲存於 Google Firebase（香港區域），受 Google 資訊保安標準保護。<br><br>
+
+      <strong>Your rights | 您的權利</strong><br>
+      • View and edit your data anytime via the "My profile" tab.<br>
+        您可隨時透過「我的資料」頁面查看及修改個人資料。<br>
+      • Request account deletion by contacting the coordinator.<br>
+        如需刪除帳戶，請聯絡統籌人。<br>
+      • Your data is kept while you remain an active volunteer, and deleted on request.<br>
+        您的資料將保留至您退出義工服務，或應您要求刪除。<br><br>
+
+      <strong>Emergency contact | 緊急聯絡人</strong><br>
+      Please make sure your emergency contact person agrees to you sharing their name and phone number with AITECE for this purpose.
+      <br>請確保您的緊急聯絡人同意您將其姓名及電話提供予 AITECE 作此用途。<br><br>
+
+      <strong>Questions? | 查詢?</strong> Contact the AITECE 147 coordinator via WhatsApp or in person.
+      <br>如有疑問，請透過 WhatsApp 或親臨聯絡 AITECE 147 統籌人。
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;color:var(--ink);font-weight:500">
+        <input type="checkbox" id="s-consent" style="margin-top:3px;width:auto" />
+        <span>I have read and agree to the Privacy Notice above, and the information I provide is accurate.<br>
+          <span style="color:var(--muted);font-weight:400">本人已閱讀並同意以上私隱聲明，並確認所提供資料屬實。</span>
+          <span class="req">*</span></span>
+      </label>
+    </div>
+
     <!-- Section 1 -->
     <div class="section-head">1. Personal Information | 基本資料</div>
 
@@ -960,6 +1008,8 @@ function validateRegistration(d, passLen) {
   if (passLen < 6) return "Password must be at least 6 characters.";
   if (!d.emergencyName || !d.emergencyRelationship || !d.emergencyPhone) return "Emergency contact details are required.";
   if (!d.signatureName) return "Signature is required.";
+  const consent = document.getElementById("s-consent");
+  if (consent && !consent.checked) return "Please read and tick the Privacy Notice consent box.";
   return null;
 }
 
@@ -1721,6 +1771,22 @@ function openAddVolunteerModal() {
     content.querySelector("#gen-pass").addEventListener("click", () => {
       content.querySelector("#s-pass").value = randomPassword(10);
     });
+  }
+
+  // Pre-tick consent — paper form signature covers this.
+  const consent = content.querySelector("#s-consent");
+  if (consent) {
+    consent.checked = true;
+    const label = consent.closest("label");
+    if (label) {
+      label.innerHTML = `
+        <input type="checkbox" id="s-consent" checked style="margin-top:3px;width:auto" />
+        <span style="color:var(--admin)">Pre-ticked — the volunteer signed the paper form, which is their consent.
+          If they did not sign, do not submit this form.<br>
+          <span style="color:var(--muted);font-weight:400">已預先勾選 — 義工在紙本表格上的簽署即為同意。如未簽署，請勿提交。</span>
+        </span>
+      `;
+    }
   }
 
   // Replace the submit button handler + text

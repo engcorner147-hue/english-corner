@@ -3,13 +3,19 @@
 
 **App URL 網址:** `https://engcorner147-hue.github.io/english-corner/`
 
+There are two ways you'll get access to the app:
+
+- **You register yourself** — see Section 1 below.
+- **The admin creates an account for you** (if you filled a paper form) — skip to Section 2.
+
 ---
 
-## 1. Register your account (first time only) 首次註冊
+## 1. Register your account yourself (first time)
 
 1. Open the app URL in any browser (phone, tablet, or computer works).
 2. On the sign-in screen, click **"Register here"** at the bottom.
-3. Fill in the full registration form (5 sections):
+3. Read the **Privacy Notice 私隱聲明** at the top of the form. It explains what your data is used for, who sees it, where it's stored, and your rights.
+4. Fill in the full registration form (5 sections):
 
    **Section 1 — Personal Info 基本資料**
    - First name 名字 *(required)*
@@ -36,14 +42,40 @@
    - Emergency contact name, relationship, phone *(all required)*
    - Signature (type your full name) + Date
 
-   **Password**
+   **Password 密碼**
    - At least 6 characters. Choose something you'll remember.
 
-4. Click **"Create account & submit registration"** at the bottom. You're now signed in.
+   **Consent 同意**
+   - Tick the box confirming you've read the Privacy Notice.
+
+5. Click **"Create account & submit registration"** at the bottom. You're now signed in.
+
+> ⚠️ **Reminder:** Use a real email address you can access — you'll need it to reset your password if you forget it.
+
+> 📝 **Note on your Emergency Contact:** Please ask your emergency contact person's permission before entering their name and phone number. They haven't signed anything themselves.
 
 ---
 
-## 2. Sign in (returning) 登入
+## 2. First sign-in with an admin-created account
+
+If you filled a paper form and the admin created your account, they will give you:
+
+- Your **email** (your login ID)
+- An **initial password**
+- The **app URL** above
+
+**Steps:**
+
+1. Open the app URL.
+2. Enter the email and password the admin gave you → **Sign in**.
+3. Click the **"My profile"** tab → review your details → click **"Edit profile"** if anything needs fixing.
+
+> ⚠️ **Important reminder:** Change the initial password as soon as you can. The admin knows the one they gave you.
+> **How to change it:** On the sign-in screen, enter your email → click **"Forgot password?"** → Firebase emails you a reset link. Set a new password only you know.
+
+---
+
+## 3. Sign in (returning visits) 登入
 
 1. Go to the app URL.
 2. Enter your email and password.
@@ -55,9 +87,11 @@
 2. Click **"Forgot password?"**.
 3. Firebase will email you a reset link. Check your inbox (also Junk / Spam folder).
 
+> 📝 **Note:** The reset email comes from Firebase (`noreply@…firebaseapp.com`). If you don't see it, check spam.
+
 ---
 
-## 3. Sign up for a shift 登記當值
+## 4. Sign up for a shift 登記當值
 
 1. Click the **"Shift sign-up"** tab (top-left).
 2. **Date 日期**: pick a month + day. You can sign up for any date within the next 5 weeks.
@@ -66,13 +100,17 @@
 
 The shift appears under **Your sign-ups** below.
 
+> 📝 **Note:** Multiple volunteers can sign up for the same slot. The more coverage, the better.
+
 ### Cancel a shift
 
 Under **Your sign-ups**, click **Remove** next to the shift you no longer want to cover.
 
+> ⚠️ **Reminder:** If you need to cancel within 24 hours of the shift, also message the coordinator on WhatsApp — the app alone won't notify anyone.
+
 ---
 
-## 4. See who else is covering 查看整週情況
+## 5. See who else is covering 查看整週情況
 
 1. Click the **"Dashboard"** tab.
 2. The grid shows the full week, Mon → Sun, hour by hour.
@@ -88,18 +126,18 @@ Below the grid, **Coverage by day** gives a per-day summary with each volunteer'
 
 ---
 
-## 5. Update your profile 更新資料
+## 6. Update your profile 更新資料
 
 1. Click the **"My profile"** tab.
 2. Review your current details.
 3. Click **"Edit profile"** to change anything (phone, availability, emergency contact, etc.).
 4. Make your edits, then click **"Save changes"**.
 
-**Note:** your email can't be changed here — it's tied to your login. Contact the admin if you need to switch email.
+> 📝 **Note:** Your email can't be changed here — it's tied to your login. If you need to switch email, contact the admin.
 
 ---
 
-## 6. Sign out 登出
+## 7. Sign out 登出
 
 Top-right corner → **Sign out**.
 
@@ -107,7 +145,12 @@ Top-right corner → **Sign out**.
 
 ## Need help? 需要協助？
 
-Contact the English Corner coordinator by WhatsApp. They can help with registration, password resets, or signing you up for a shift directly.
+Contact the English Corner coordinator by WhatsApp. They can help with:
+
+- Registration if the form confuses you
+- Password resets
+- Updating your profile
+- Signing you up for a shift directly
 
 ---
 
