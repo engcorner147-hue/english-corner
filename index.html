@@ -672,7 +672,7 @@
       <h3>Coverage by day</h3>
       <div class="table-wrap">
         <table id="day-table">
-          <thead><tr><th>Day</th><th>Volunteers</th><th>Names</th></tr></thead>
+          <thead id="day-table-head"></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -770,15 +770,13 @@
 <script type="module">
 // ===== FIREBASE CONFIG =====
 // Paste your project's config object here (from Firebase console → Project Settings → Your apps).
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD0tzuWSK35NtGIBZgVONeHPyR3CrAe3dE",
-  authDomain: "english-corner-9d2a3.firebaseapp.com",
-  projectId: "english-corner-9d2a3",
-  storageBucket: "english-corner-9d2a3.firebasestorage.app",
-  messagingSenderId: "656922223473",
-  appId: "1:656922223473:web:9d2e37994352b8b6fe4cd0",
-  measurementId: "G-LSCY23C515"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 // ============================
 
@@ -1334,10 +1332,20 @@ function renderDashboard() {
       if (count === 1) cls = "low";
       else if (count === 2) cls = "good";
       else if (count >= 3) cls = "full";
-      parts.push(`<div class="cell slot ${cls}"><div class="count">${count}</div><div class="names">${names.map(escapeHtml).join(", ")}</div></div>`);
+      // Volunteers only see count; admin sees names too
+      const namesHtml = isAdmin
+        ? `<div class="names">${names.map(escapeHtml).join(", ")}</div>`
+        : "";
+      parts.push(`<div class="cell slot ${cls}"><div class="count">${count}</div>${namesHtml}</div>`);
     }
   }
   document.getElementById("grid").innerHTML = parts.join("");
+
+  // Table header reflects what this user can see
+  const thead = document.getElementById("day-table-head");
+  thead.innerHTML = isAdmin
+    ? `<tr><th>Day</th><th>Volunteers</th><th>Names</th></tr>`
+    : `<tr><th>Day</th><th>Volunteers</th></tr>`;
 
   const tbody = document.querySelector("#day-table tbody");
   tbody.innerHTML = weekDates.map((dd, d) => {
@@ -1348,14 +1356,15 @@ function renderDashboard() {
       if (!perPerson.has(s.userId)) perPerson.set(s.userId, { name, ranges: [] });
       perPerson.get(s.userId).ranges.push(fmtHourRange(s.startHour, s.endHour));
     }
+    const dayCell = `<td><strong>${DAY_NAMES[d]}</strong><div style="color:var(--muted);font-size:12px">${dd.getMonth()+1}/${dd.getDate()}</div></td>`;
+    const countCell = `<td>${perPerson.size}</td>`;
+    if (!isAdmin) {
+      return `<tr>${dayCell}${countCell}</tr>`;
+    }
     const names = [...perPerson.values()]
       .map(p => `${escapeHtml(p.name)} <span style="color:var(--muted);font-size:12px">(${p.ranges.join(", ")})</span>`)
       .join("<br>");
-    return `<tr>
-      <td><strong>${DAY_NAMES[d]}</strong><div style="color:var(--muted);font-size:12px">${dd.getMonth()+1}/${dd.getDate()}</div></td>
-      <td>${perPerson.size}</td>
-      <td class="names-cell">${names || '<span style="color:var(--muted)">—</span>'}</td>
-    </tr>`;
+    return `<tr>${dayCell}${countCell}<td class="names-cell">${names || '<span style="color:var(--muted)">—</span>'}</td></tr>`;
   }).join("");
 }
 
@@ -1471,10 +1480,10 @@ async function submitSelfSignup() {
   try {
     await addDoc(collection(fsdb, "signups"), {
       userId: currentUser.uid,
-      firstName: myProfile.firstName,
-      lastName: myProfile.lastName,
-      phone: myProfile.phone,
-      email: myProfile.email || currentUser.email,
+      firstName: myProfile.firstName || "",
+      lastName: myProfile.lastName || "",
+      phone: myProfile.phone || "",
+      email: myProfile.email || currentUser.email || "",
       displayName: displayName(myProfile),
       date: dateKey(date),
       startHour, endHour,
@@ -1509,9 +1518,9 @@ async function submitAdminSignup() {
   try {
     await addDoc(collection(fsdb, "signups"), {
       userId: volId,
-      firstName: p.firstName,
-      lastName: p.lastName,
-      phone: p.phone,
+      firstName: p.firstName || "",
+      lastName: p.lastName || "",
+      phone: p.phone || "",
       email: p.email || "",
       displayName: displayName(p),
       date: dateKey(date),

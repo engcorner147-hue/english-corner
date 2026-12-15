@@ -10,6 +10,7 @@ This guide is for the English Corner coordinator and any co-admins. It assumes y
 
 An admin sees everything a volunteer sees, **plus** an **Admin** tab with these powers:
 
+- **See volunteer names on the dashboard grid and in Coverage by day.** Regular volunteers see counts only, no names — admin is the only role that sees who's covering each shift.
 - **Create accounts manually** for volunteers who filled paper forms (set their initial password)
 - **Book a shift** on behalf of any volunteer
 - **Delete any shift** (not just your own)

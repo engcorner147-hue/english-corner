@@ -110,7 +110,7 @@ Under **Your sign-ups**, click **Remove** next to the shift you no longer want t
 
 ---
 
-## 5. See who else is covering 查看整週情況
+## 5. See coverage 查看當值情況
 
 1. Click the **"Dashboard"** tab.
 2. The grid shows the full week, Mon → Sun, hour by hour.
@@ -119,10 +119,12 @@ Under **Your sign-ups**, click **Remove** next to the shift you no longer want t
    - 🟡 **Yellow**: 1 volunteer
    - 🟢 **Green**: 2 volunteers
    - 🟢 **Darker green**: 3 or more
-4. Each cell shows the names of volunteers covering that hour.
+4. Each cell shows the **number of volunteers** covering that hour.
 5. Use the arrows ← → to view other weeks (up to 5 weeks ahead).
 
-Below the grid, **Coverage by day** gives a per-day summary with each volunteer's exact hours.
+Below the grid, **Coverage by day** gives a per-day total.
+
+> 📝 **Privacy note:** Volunteers see counts only — not names. Only the coordinator (admin) can see who is covering each shift. This protects everyone's privacy. If you need to coordinate with another volunteer directly, ask the coordinator.
 
 ---
 
