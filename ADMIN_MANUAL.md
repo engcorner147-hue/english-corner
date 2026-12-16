@@ -13,6 +13,7 @@ An admin sees everything a volunteer sees, **plus** an **Admin** tab with these 
 - **See volunteer names** on the dashboard grid and in Coverage by day. Regular volunteers see counts only, no names.
 - **Manage centre managers** — maintain a list of manager names (e.g. Sofia, Flora) and tick which manager(s) are covering each day.
 - **Create accounts manually** for volunteers who filled paper forms (set their initial password).
+- **Create no-email accounts** for non-tech volunteers (they log in with a Login ID + phone number instead of email).
 - **Book a shift** on behalf of any volunteer.
 - **Delete any shift** (not just your own).
 - **View every volunteer's full registration details.**
@@ -62,29 +63,54 @@ Use the ← → arrows to set the schedule for future weeks (up to 5 weeks ahead
 
 Volunteers see the resulting names (read-only) when they open the Dashboard.
 
+### How manager counts affect the grid
+
+Each hour cell shows **total people covering**: volunteers signed up for that hour + managers present that day.
+
+Example: if Sofia and Flora are both ticked for Saturday, every hour on Saturday starts with a count of 2 (green). If Karen L. then signs up to volunteer 11am–6pm, those hours become 3 (dark green).
+
+The **Coverage by day** table below the grid breaks this down explicitly:
+- **Managers** column — how many managers (with names listed underneath)
+- **Volunteers** column — unique volunteer count
+- **Total** — managers + volunteers
+- **Names** — volunteer names with their time ranges (admin-only column)
+
 ---
 
-## 4. Add a volunteer manually (from paper form) 手動新增義工
+## 4. Add a volunteer manually 手動新增義工
 
-Use this for volunteers who filled a paper registration form.
+Use this for volunteers who filled a paper registration form, **or who don't use email** (non-tech-savvy — see "No-email volunteers" below).
 
 > ⚠️ **Privacy reminder:** Only use this flow for volunteers whose paper form is **signed**. The signed paper form is the volunteer's consent for you to enter their data. If the paper form is unsigned, go back to the volunteer to sign it first.
->
-> The in-app Privacy Notice checkbox is pre-ticked in this flow because the paper signature covers the consent. Don't submit if there's no signature.
 
-1. Admin tab → top card **"Add a volunteer manually"** → click **+ Add volunteer from paper form**.
+1. Admin tab → **"Add a volunteer manually"** card → click **+ Add volunteer**.
 2. A pop-up opens with the full 5-section registration form.
 3. Type in everything from the paper form.
-4. At the bottom, set an **Initial Password 初始密碼**:
-   - Either type one you'll remember
+4. **Email / Login ID** — see the two cases below.
+5. **Initial Password 初始密碼**:
+   - Either type one you'll remember (for non-tech volunteers, use their phone number as the password so it's easy to remember)
    - Or click **Generate** for a random secure 10-character password
-5. Click **Create account 建立帳戶**.
+   - As a shortcut: the password field auto-fills from the phone number as you type; override if needed.
+6. Click **Create account 建立帳戶**.
 
-A success screen shows the volunteer's email, password, and app URL — plus a **Copy credentials** button. Share with them via WhatsApp or SMS.
+A success screen shows the login (email or Login ID), password, and app URL — plus a **Copy credentials** button. Share with them via WhatsApp or SMS.
 
-> ⚠️ **Reminder:** Tell them to change the password after first login via **"Forgot password?"** on the sign-in screen. The system doesn't force this automatically.
+### Case A: Volunteer has an email
 
-> ⚠️ **Important:** The volunteer's email must be unique in Firebase Auth. If someone already has that email, the create will fail with "Email already in use."
+Fill in the **Email** field. Leave the **Login ID** auto-filled (it won't be used). The volunteer logs in with their email.
+
+### Case B: No-email / non-tech volunteer
+
+**Leave the Email field blank.** The **Login ID** field is auto-filled from their name (e.g. "Mary Chan" → `mary-chan`); edit it if you want. The volunteer logs in with this Login ID + the password you set.
+
+- Password tip: use their phone number — easy to remember, no email needed to recover.
+- The success screen will label it **Login ID** instead of Email so you know what to tell them.
+
+> ⚠️ **Reminder — no email = no password reset email.** If a no-email volunteer forgets their password, the **"Forgot password?"** button won't work for them. You (admin) reset it manually in Firebase Console → Authentication → Users → find them (their "email" will end in `@no-email.aitece-ec.invalid`) → three-dot menu → Reset password… or Set password.
+
+> ⚠️ **Reminder:** For volunteers who DO have email, tell them to change the password after first login via "Forgot password?" on the sign-in screen.
+
+> ⚠️ **Important:** The volunteer's email OR Login ID must be unique in Firebase Auth. If a collision happens, you'll get "Email already in use" — try a different Login ID (e.g. add a number: `mary-chan-2`).
 
 > 📝 **Note:** The app uses a secondary Firebase instance in the background so you stay signed in as admin. You won't be logged out when creating the account.
 

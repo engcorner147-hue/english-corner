@@ -10,8 +10,9 @@ A web app for AITECE 147 English Corner volunteers to register, sign up for shif
 - Bilingual registration form (English + Traditional Chinese) with Privacy Notice and consent.
 - Sign in with your own email and password.
 - Sign up for one-hour shifts, 11 AM to 6 PM, seven days a week. Sign-ups open 5 weeks ahead.
-- Dashboard with a weekly grid showing coverage per hour, color-coded. Volunteers see counts only (not names of other volunteers).
+- Dashboard with a weekly grid showing total people covering each hour (volunteers + managers present that day), color-coded. Volunteers see counts only — not names.
 - See which centre managers (e.g. Sofia, Flora) are present each day.
+- Coverage-by-day table breaks out Managers / Volunteers / Total per day.
 - Edit own profile and manage own sign-ups.
 
 **For admins (coordinators):**

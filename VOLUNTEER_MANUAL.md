@@ -59,20 +59,20 @@ There are two ways you'll get access to the app:
 
 ## 2. First sign-in with an admin-created account
 
-If you filled a paper form and the admin created your account, they will give you:
+If the admin created your account from a paper form, they will give you either:
 
-- Your **email** (your login ID)
-- An **initial password**
-- The **app URL** above
+**(a) Email + password** — if you have an email address, OR
+**(b) Login ID + password** — if you don't have email (coordinator signed you up without one).
 
 **Steps:**
 
 1. Open the app URL.
-2. Enter the email and password the admin gave you → **Sign in**.
+2. Enter the email OR login ID the admin gave you, plus your password → **Sign in**.
 3. Click the **"My profile"** tab → review your details → click **"Edit profile"** if anything needs fixing.
 
-> ⚠️ **Important reminder:** Change the initial password as soon as you can. The admin knows the one they gave you.
-> **How to change it:** On the sign-in screen, enter your email → click **"Forgot password?"** → Firebase emails you a reset link. Set a new password only you know.
+> ⚠️ **If you have email:** Change the initial password after first sign-in. **How:** sign-in screen → enter your email → click **"Forgot password?"** → Firebase emails you a reset link. Set a new password only you know.
+
+> ⚠️ **If you have NO email (login ID):** Password reset by email doesn't work for you. If you forget your password, contact the coordinator directly — they'll reset it for you.
 
 ---
 
@@ -116,15 +116,19 @@ Under **Your sign-ups**, click **Remove** next to the shift you no longer want t
 1. Click the **"Dashboard"** tab.
 2. The top row shows **Managers 經理** — the name(s) of the centre manager(s) covering that day (e.g. Sofia, Flora). Blue-shaded means at least one manager is there; grey means no manager assigned yet.
 3. The main grid shows the full week, Mon → Sun, hour by hour.
-4. Colors indicate coverage:
-   - 🔴 **Red**: nobody signed up yet (slot needs volunteers!)
-   - 🟡 **Yellow**: 1 volunteer
-   - 🟢 **Green**: 2 volunteers
+4. Each cell shows the **total number of people** covering that hour: volunteers signed up + managers present that day.
+5. Colors indicate coverage:
+   - 🔴 **Red**: nobody covering (slot needs volunteers!)
+   - 🟡 **Yellow**: 1 person
+   - 🟢 **Green**: 2 people
    - 🟢 **Darker green**: 3 or more
-5. Each cell shows the **number of volunteers** covering that hour.
 6. Use the arrows ← → to view other weeks (up to 5 weeks ahead).
 
-Below the grid, **Coverage by day** gives a per-day total.
+Below the grid, **Coverage by day** has four columns:
+- **Day** — date
+- **Managers** — how many managers are covering that day
+- **Volunteers** — how many unique volunteers signed up that day
+- **Total** — sum of the two
 
 > 📝 **Privacy note:** Volunteers see counts only — not names. Only the coordinator (admin) can see who is covering each shift. This protects everyone's privacy. If you need to coordinate with another volunteer directly, ask the coordinator.
 
