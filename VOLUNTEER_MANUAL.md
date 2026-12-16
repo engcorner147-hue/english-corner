@@ -28,6 +28,7 @@ There are two ways you'll get access to the app:
 
    **Section 2 — Language Skills 語言能力**
    - For each language (English, Cantonese, Mandarin, Other), pick: Native 母語 / Fluent 流利 / Conversational 基本會話.
+   - If you don't speak a language, leave the row blank. 如不懂該語言，請留空。
 
    **Section 3 — Skills & Services 專長及服務範疇**
    - Tick everything you can help with. Add anything else in the "Other Skills" box.
@@ -113,14 +114,15 @@ Under **Your sign-ups**, click **Remove** next to the shift you no longer want t
 ## 5. See coverage 查看當值情況
 
 1. Click the **"Dashboard"** tab.
-2. The grid shows the full week, Mon → Sun, hour by hour.
-3. Colors indicate coverage:
+2. The top row shows **Managers 經理** — the name(s) of the centre manager(s) covering that day (e.g. Sofia, Flora). Blue-shaded means at least one manager is there; grey means no manager assigned yet.
+3. The main grid shows the full week, Mon → Sun, hour by hour.
+4. Colors indicate coverage:
    - 🔴 **Red**: nobody signed up yet (slot needs volunteers!)
    - 🟡 **Yellow**: 1 volunteer
    - 🟢 **Green**: 2 volunteers
    - 🟢 **Darker green**: 3 or more
-4. Each cell shows the **number of volunteers** covering that hour.
-5. Use the arrows ← → to view other weeks (up to 5 weeks ahead).
+5. Each cell shows the **number of volunteers** covering that hour.
+6. Use the arrows ← → to view other weeks (up to 5 weeks ahead).
 
 Below the grid, **Coverage by day** gives a per-day total.
 
