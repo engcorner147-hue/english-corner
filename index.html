@@ -431,8 +431,8 @@
     </div>
 
     <div class="field">
-      <label>Login ID 登入名稱 <span class="hint">(auto-filled from name; only needed if no email 由姓名自動建立，僅在沒有電郵時需要)</span></label>
-      <input type="text" id="s-loginid" maxlength="40" placeholder="e.g. mary-chan" style="max-width:260px;font-family:monospace" />
+      <label>Login ID 登入名稱 <span class="hint">(auto-fills from email; required if no email 有電郵時自動建立；沒有電郵則必須填寫)</span></label>
+      <input type="text" id="s-loginid" maxlength="60" placeholder="e.g. mary-chan" style="max-width:300px;font-family:monospace" />
     </div>
 
     <div class="field">
@@ -802,15 +802,13 @@
 <script type="module">
 // ===== FIREBASE CONFIG =====
 // Paste your project's config object here (from Firebase console → Project Settings → Your apps).
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD0tzuWSK35NtGIBZgVONeHPyR3CrAe3dE",
-  authDomain: "english-corner-9d2a3.firebaseapp.com",
-  projectId: "english-corner-9d2a3",
-  storageBucket: "english-corner-9d2a3.firebasestorage.app",
-  messagingSenderId: "656922223473",
-  appId: "1:656922223473:web:9d2e37994352b8b6fe4cd0",
-  measurementId: "G-LSCY23C515"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 // ============================
 
@@ -1078,11 +1076,47 @@ function validateRegistration(d, passLen, opts = {}) {
 /** Resolve what Firebase Auth email to use based on form data. */
 function resolveAuthEmail(data) {
   if (data.email) return { email: data.email, synthetic: false };
-  // No email — use loginId, or auto-derive from name
-  let slug = data.loginId ? nameToLoginSlug(data.loginId)
-    : nameToLoginSlug(`${data.firstName} ${data.lastName}`);
-  if (!slug) return { email: "", synthetic: true, error: "Cannot derive a login ID from the name." };
+  // No email — use loginId
+  if (!data.loginId) return { email: "", synthetic: true, error: "Enter a Login ID." };
+  const slug = nameToLoginSlug(data.loginId);
+  if (!slug) return { email: "", synthetic: true, error: "Login ID must contain letters or numbers." };
   return { email: `${slug}@${NO_EMAIL_DOMAIN}`, synthetic: true, slug };
+}
+
+/** Check if a given login (email or login-id) is already taken by another profile. */
+function isLoginTaken(login) {
+  const s = String(login || "").trim().toLowerCase();
+  if (!s) return false;
+  // Build the email that Firebase Auth would use for comparison
+  const authEmail = loginToEmail(s).toLowerCase();
+  for (const p of allProfiles.values()) {
+    const pEmail = (p.email || "").toLowerCase();
+    const pSyntheticEmail = p.loginId ? `${nameToLoginSlug(p.loginId)}@${NO_EMAIL_DOMAIN}`.toLowerCase() : "";
+    if (pEmail && pEmail === authEmail) return true;
+    if (pSyntheticEmail && pSyntheticEmail === authEmail) return true;
+  }
+  return false;
+}
+
+/** Render inline availability check next to the login field. */
+function checkLoginAvailability(loginEl) {
+  // Find or create a sibling hint element
+  let hint = loginEl.parentElement.querySelector(".login-hint");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.className = "login-hint";
+    hint.style.cssText = "font-size:12px;margin-top:4px";
+    loginEl.parentElement.appendChild(hint);
+  }
+  const val = loginEl.value.trim();
+  if (!val) { hint.textContent = ""; return; }
+  if (isLoginTaken(val)) {
+    hint.textContent = "⚠ This login is already taken. Try a different one.";
+    hint.style.color = "var(--danger)";
+  } else {
+    hint.textContent = "✓ Available";
+    hint.style.color = "#065f46";
+  }
 }
 
 async function doLogin() {
@@ -1296,9 +1330,17 @@ function mountApp() {
   });
   if (isAdmin) {
     document.querySelector('.tab[data-view="admin"]').style.display = "";
+    // Admin doesn't sign up for their own shifts — hide that tab.
+    document.querySelector('.tab[data-view="signup"]').style.display = "none";
     // Admin doesn't need the My profile tab — admin can see/edit own profile
     // via Admin → All volunteers → Details (and via Firebase console if needed).
     document.querySelector('.tab[data-view="profile"]').style.display = "none";
+    // Default admin to Dashboard on login
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelector('.tab[data-view="dashboard"]').classList.add("active");
+    currentView = "dashboard";
+    document.getElementById("signup-view").style.display = "none";
+    document.getElementById("dashboard-view").style.display = "";
   }
 
   const monthSel = document.getElementById("f-month");
@@ -2002,21 +2044,23 @@ function openAddVolunteerModal() {
   const startDate = content.querySelector("#s-startdate");
   if (startDate) startDate.value = dateKey(new Date());
 
-  // Auto-suggest Login ID from name (only while user hasn't typed one, and no email)
-  const firstEl = content.querySelector("#s-first");
-  const lastEl = content.querySelector("#s-last");
+  // Login ID auto-fills from Email while user hasn't touched it manually.
+  // - Email present → Login ID mirrors the email
+  // - Email empty → Login ID clears (unless admin typed something)
   const emailEl = content.querySelector("#s-email");
   const loginEl = content.querySelector("#s-loginid");
-  if (firstEl && lastEl && loginEl) {
-    let userEdited = false;
-    loginEl.addEventListener("input", () => { userEdited = true; });
-    const refresh = () => {
-      if (userEdited) return;
-      const slug = nameToLoginSlug(`${firstEl.value} ${lastEl.value}`);
-      loginEl.value = slug;
-    };
-    firstEl.addEventListener("input", refresh);
-    lastEl.addEventListener("input", refresh);
+  if (emailEl && loginEl) {
+    emailEl.addEventListener("input", () => {
+      if (loginEl.dataset.touched) return;
+      loginEl.value = emailEl.value.trim();
+      checkLoginAvailability(loginEl);
+    });
+    loginEl.addEventListener("input", () => {
+      loginEl.dataset.touched = "1";
+      checkLoginAvailability(loginEl);
+    });
+    // Also check when email itself changes (even if login was touched)
+    emailEl.addEventListener("input", () => checkLoginAvailability(loginEl));
   }
 
   // Pre-fill phone into password field as a convenience (admin can regenerate/change)
@@ -2094,6 +2138,13 @@ async function doAdminCreateVolunteer() {
   // Figure out which Firebase Auth email to use
   const resolved = resolveAuthEmail(data);
   if (!resolved.email) { showMsg("s-msg", resolved.error || "Could not build a login.", false); return; }
+
+  // Uniqueness check — stop before Firebase Auth rejects us with a cryptic message
+  const takenBy = data.email || data.loginId;
+  if (isLoginTaken(takenBy)) {
+    showMsg("s-msg", `This login (${takenBy}) is already taken. Choose a different email or Login ID.`, false);
+    return;
+  }
 
   // For synthetic logins, store the slug as loginId and mark offline
   const storedLoginId = resolved.synthetic ? resolved.slug : "";
