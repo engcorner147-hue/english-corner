@@ -37,6 +37,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // --- Managers list: one doc per manager (name, order) ---
+    match /managers/{id} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    // --- Manager schedule: doc per date, with array of manager names ---
+    match /managerSchedule/{date} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
     // --- Signups: a doc per shift signed up for ---
     match /signups/{id} {
       // Signed-in users can read all signups (needed for the dashboard grid).

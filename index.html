@@ -703,6 +703,20 @@
     </div>
 
     <div class="card narrow">
+      <h3>Managers 經理</h3>
+      <div class="subtitle" style="color:var(--muted);font-size:13px;margin-bottom:12px">
+        Names of the centre managers. These appear as checkboxes on the dashboard so you can mark who's covering each day.
+        <br>經理姓名清單，將在儀表板上作為每日覆蓋選項。
+      </div>
+      <div id="managers-list" style="margin-bottom:12px"></div>
+      <div class="row" style="gap:6px">
+        <input type="text" id="new-manager-name" placeholder="New manager name" maxlength="40" style="max-width:220px" />
+        <button id="add-manager-btn" class="admin-btn">Add</button>
+      </div>
+      <div id="managers-msg" style="display:none"></div>
+    </div>
+
+    <div class="card narrow">
       <h3>Add a shift for someone</h3>
       <div class="field">
         <label>Volunteer</label>
@@ -732,7 +746,15 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
         <h3 style="margin:0">All volunteers</h3>
-        <button id="export-volunteers" class="admin-btn">Export CSV</button>
+        <div class="row" style="gap:8px">
+          <label style="color:var(--muted);font-size:13px">Show:</label>
+          <select id="people-filter" style="max-width:160px">
+            <option value="volunteers">Volunteers only</option>
+            <option value="admins">Admins only</option>
+            <option value="all">Everyone</option>
+          </select>
+          <button id="export-volunteers" class="admin-btn">Export CSV</button>
+        </div>
       </div>
       <div class="table-wrap">
         <table id="volunteers-table">
@@ -771,15 +793,13 @@
 <script type="module">
 // ===== FIREBASE CONFIG =====
 // Paste your project's config object here (from Firebase console → Project Settings → Your apps).
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD0tzuWSK35NtGIBZgVONeHPyR3CrAe3dE",
-  authDomain: "english-corner-9d2a3.firebaseapp.com",
-  projectId: "english-corner-9d2a3",
-  storageBucket: "english-corner-9d2a3.firebasestorage.app",
-  messagingSenderId: "656922223473",
-  appId: "1:656922223473:web:9d2e37994352b8b6fe4cd0",
-  measurementId: "G-LSCY23C515"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 // ============================
 
@@ -839,9 +859,13 @@ let myProfile = null;
 let isAdmin = false;
 let allProfiles = new Map();
 let allSignups = [];
+let allManagers = []; // [{id, name, order}]
+let managerSchedule = new Map(); // dateKey -> array of names present
 let dashWeekStart = getWeekStart(new Date());
 let profilesUnsub = null;
 let signupsUnsub = null;
+let managersUnsub = null;
+let managersListUnsub = null;
 
 // ===== Helpers =====
 function getWeekStart(d) {
@@ -1258,6 +1282,7 @@ function mountApp() {
     as_.addEventListener("change", () => populateEndDropdown(as_, ae));
     document.getElementById("a-submit").addEventListener("click", submitAdminSignup);
     document.getElementById("admin-filter").addEventListener("change", renderAdmin);
+    document.getElementById("people-filter").addEventListener("change", renderAdmin);
     document.getElementById("open-add-volunteer").addEventListener("click", openAddVolunteerModal);
   }
 
@@ -1331,6 +1356,42 @@ function renderDashboard() {
     const dd = weekDates[d];
     parts.push(`<div class="cell head">${DAYS[d]}<small>${dd.getMonth()+1}/${dd.getDate()}</small></div>`);
   }
+
+  // Managers row — one cell per day showing who's present.
+  parts.push(`<div class="cell time" title="Managers covering the day 當日經理">Managers<br><span style="font-weight:400;font-size:10px">經理</span></div>`);
+  for (let d = 0; d < 7; d++) {
+    const k = weekKeys[d];
+    const namesPresent = managerSchedule.get(k) || [];
+    if (isAdmin) {
+      // One checkbox per known manager.
+      const checkboxes = allManagers.length === 0
+        ? `<div style="color:var(--muted);font-size:11px;text-align:center">No managers yet</div>`
+        : allManagers.map(m => {
+            const checked = namesPresent.includes(m.name) ? "checked" : "";
+            return `<label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;margin:1px 0">
+              <input type="checkbox" class="manager-check" data-date="${k}" data-name="${escapeHtml(m.name)}" ${checked}>
+              <span>${escapeHtml(m.name)}</span>
+            </label>`;
+          }).join("");
+      parts.push(`
+        <div class="cell manager-cell" style="background:#eef2ff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:auto;padding:4px 6px">
+          ${checkboxes}
+        </div>
+      `);
+    } else {
+      // Volunteers: read-only list of names
+      const bg = namesPresent.length === 0 ? "#f3f4f6" : "#dbeafe";
+      const content = namesPresent.length === 0
+        ? `<span style="color:var(--muted);font-size:12px">—</span>`
+        : namesPresent.map(escapeHtml).join("<br>");
+      parts.push(`
+        <div class="cell" style="background:${bg};display:flex;align-items:center;justify-content:center;min-height:auto;padding:6px;font-size:13px;line-height:1.3;text-align:center">
+          ${content}
+        </div>
+      `);
+    }
+  }
+
   for (const h of HOURS) {
     parts.push(`<div class="cell time">${fmtHourRange(h, h+1)}</div>`);
     for (let d = 0; d < 7; d++) {
@@ -1348,6 +1409,13 @@ function renderDashboard() {
     }
   }
   document.getElementById("grid").innerHTML = parts.join("");
+
+  // Wire manager checkboxes (admin only)
+  if (isAdmin) {
+    document.querySelectorAll(".manager-check").forEach(cb => {
+      cb.addEventListener("change", () => toggleManagerPresence(cb.dataset.date, cb.dataset.name, cb.checked, cb));
+    });
+  }
 
   // Table header reflects what this user can see
   const thead = document.getElementById("day-table-head");
@@ -1379,23 +1447,30 @@ function renderDashboard() {
 function renderAdmin() {
   if (!isAdmin) return;
 
+  // "Add shift for someone" dropdown: volunteers only (admins aren't shift-takers)
   const vsel = document.getElementById("a-volunteer");
   if (vsel) {
-    const profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+    const volunteers = [...allProfiles.values()]
+      .filter(p => !p.isAdmin)
+      .sort((a,b) => fullName(a).localeCompare(fullName(b)));
     const prev = vsel.value;
-    vsel.innerHTML = profiles.length === 0
+    vsel.innerHTML = volunteers.length === 0
       ? `<option value="">No volunteers yet</option>`
-      : profiles.map(p => `<option value="${escapeHtml(p.userId)}">${escapeHtml(fullName(p))}</option>`).join("");
-    if (prev && profiles.some(p => p.userId === prev)) vsel.value = prev;
+      : volunteers.map(p => `<option value="${escapeHtml(p.userId)}">${escapeHtml(fullName(p))}</option>`).join("");
+    if (prev && volunteers.some(p => p.userId === prev)) vsel.value = prev;
   }
 
+  // "All volunteers" table — filter by role dropdown
   const vtbody = document.querySelector("#volunteers-table tbody");
   if (vtbody) {
-    const profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+    const peopleFilter = document.getElementById("people-filter")?.value || "volunteers";
+    let profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+    if (peopleFilter === "volunteers") profiles = profiles.filter(p => !p.isAdmin);
+    else if (peopleFilter === "admins") profiles = profiles.filter(p => p.isAdmin);
     const counts = new Map();
     for (const s of allSignups) counts.set(s.userId, (counts.get(s.userId) || 0) + 1);
     vtbody.innerHTML = profiles.length === 0
-      ? `<tr><td colspan="9" class="empty-msg">No volunteers yet.</td></tr>`
+      ? `<tr><td colspan="9" class="empty-msg">No ${peopleFilter === "admins" ? "admins" : "volunteers"} to show.</td></tr>`
       : profiles.map(p => {
           const langs = Object.entries(p.languages || {})
             .filter(([_, lvl]) => lvl)
@@ -1432,6 +1507,38 @@ function renderAdmin() {
   if (exportBtn && !exportBtn.dataset.wired) {
     exportBtn.dataset.wired = "1";
     exportBtn.addEventListener("click", exportVolunteersCsv);
+  }
+
+  // Managers list render
+  const mList = document.getElementById("managers-list");
+  if (mList) {
+    mList.innerHTML = allManagers.length === 0
+      ? `<div class="empty-msg">No managers yet. Add one below (e.g. Sofia, Flora).</div>`
+      : allManagers.map(m => `
+          <div class="mine-row">
+            <div>${escapeHtml(m.name)}</div>
+            <button class="remove" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Remove</button>
+          </div>
+        `).join("");
+    mList.querySelectorAll(".remove").forEach(b => {
+      b.addEventListener("click", () => removeManager(b.dataset.id, b.dataset.name));
+    });
+  }
+  const addBtn = document.getElementById("add-manager-btn");
+  if (addBtn && !addBtn.dataset.wired) {
+    addBtn.dataset.wired = "1";
+    addBtn.addEventListener("click", async () => {
+      const input = document.getElementById("new-manager-name");
+      const name = input.value.trim();
+      if (!name) return;
+      addBtn.disabled = true;
+      await addManager(name);
+      input.value = "";
+      addBtn.disabled = false;
+      input.focus();
+    });
+    const input = document.getElementById("new-manager-name");
+    if (input) input.addEventListener("keypress", (e) => { if (e.key === "Enter") addBtn.click(); });
   }
 
   const tbody = document.querySelector("#all-signups-table tbody");
@@ -1571,6 +1678,57 @@ async function toggleAdmin(uid, newValue, cb) {
   }
 }
 
+async function toggleManagerPresence(date, name, isChecked, cb) {
+  if (!date || !name) return;
+  const prev = (managerSchedule.get(date) || []).slice();
+  const next = isChecked
+    ? [...new Set([...prev, name])]
+    : prev.filter(n => n !== name);
+  cb.disabled = true;
+  try {
+    await setDoc(doc(fsdb, "managerSchedule", date), {
+      date,
+      names: next,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.uid,
+    });
+  } catch (err) {
+    console.error(err);
+    cb.checked = !isChecked;
+    alert("Could not update: " + (err?.message || err));
+  } finally {
+    cb.disabled = false;
+  }
+}
+
+async function addManager(name) {
+  const trimmed = (name || "").trim();
+  if (!trimmed) return;
+  if (allManagers.some(m => m.name.toLowerCase() === trimmed.toLowerCase())) {
+    alert("A manager named " + trimmed + " already exists.");
+    return;
+  }
+  const maxOrder = allManagers.reduce((m, x) => Math.max(m, x.order ?? 0), 0);
+  try {
+    await addDoc(collection(fsdb, "managers"), {
+      name: trimmed,
+      order: maxOrder + 1,
+      createdAt: serverTimestamp(),
+    });
+  } catch (err) {
+    alert("Could not add manager: " + (err?.message || err));
+  }
+}
+
+async function removeManager(id, name) {
+  if (!confirm(`Remove manager "${name}"? Days where they're marked present will keep the historical record but the name won't appear as a checkbox anymore.`)) return;
+  try {
+    await deleteDoc(doc(fsdb, "managers", id));
+  } catch (err) {
+    alert("Could not remove manager: " + (err?.message || err));
+  }
+}
+
 // ===== Volunteer detail modal =====
 function openVolunteerDetails(uid) {
   const p = allProfiles.get(uid);
@@ -1683,7 +1841,11 @@ function csvEscape(v) {
   return s;
 }
 function exportVolunteersCsv() {
-  const profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+  // Export follows the current on-screen filter (volunteers / admins / everyone).
+  const peopleFilter = document.getElementById("people-filter")?.value || "volunteers";
+  let profiles = [...allProfiles.values()].sort((a,b) => fullName(a).localeCompare(fullName(b)));
+  if (peopleFilter === "volunteers") profiles = profiles.filter(p => !p.isAdmin);
+  else if (peopleFilter === "admins") profiles = profiles.filter(p => p.isAdmin);
   const counts = new Map();
   for (const s of allSignups) counts.set(s.userId, (counts.get(s.userId) || 0) + 1);
 
@@ -1897,8 +2059,12 @@ function showAdminCreateSuccess(email, pass, name) {
 onAuthStateChanged(auth, async (u) => {
   if (profilesUnsub) { profilesUnsub(); profilesUnsub = null; }
   if (signupsUnsub) { signupsUnsub(); signupsUnsub = null; }
+  if (managersUnsub) { managersUnsub(); managersUnsub = null; }
+  if (managersListUnsub) { managersListUnsub(); managersListUnsub = null; }
   allProfiles = new Map();
   allSignups = [];
+  allManagers = [];
+  managerSchedule = new Map();
   myProfile = null;
   isAdmin = false;
   currentUser = u;
@@ -1944,6 +2110,31 @@ onAuthStateChanged(auth, async (u) => {
     if (myProfile) renderAll();
   }, (err) => {
     console.error("signups subscription failed", err);
+  });
+
+  managersUnsub = onSnapshot(collection(fsdb, "managerSchedule"), (snap) => {
+    const m = new Map();
+    snap.forEach(d => {
+      const data = d.data();
+      // New shape: { names: [...] }. Legacy shape: { count: N } — treat as placeholders.
+      if (Array.isArray(data?.names)) m.set(d.id, data.names);
+      else if (typeof data?.count === "number" && data.count > 0) m.set(d.id, new Array(data.count).fill("?"));
+      else m.set(d.id, []);
+    });
+    managerSchedule = m;
+    if (myProfile) renderAll();
+  }, (err) => {
+    console.error("managerSchedule subscription failed", err);
+  });
+
+  managersListUnsub = onSnapshot(collection(fsdb, "managers"), (snap) => {
+    const list = [];
+    snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+    list.sort((a,b) => (a.order ?? 0) - (b.order ?? 0) || (a.name || "").localeCompare(b.name || ""));
+    allManagers = list;
+    if (myProfile) renderAll();
+  }, (err) => {
+    console.error("managers subscription failed", err);
   });
 });
 </script>
