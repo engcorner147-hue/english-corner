@@ -1563,13 +1563,15 @@ function renderAdmin() {
   // "Add shift for someone" dropdown: volunteers only (admins aren't shift-takers)
   const vsel = document.getElementById("a-volunteer");
   if (vsel) {
+    // Show preferred name (fall back to full name if not set)
+    const labelFor = (p) => (p.preferredName && p.preferredName.trim()) || fullName(p);
     const volunteers = [...allProfiles.values()]
       .filter(p => !p.isAdmin)
-      .sort((a,b) => fullName(a).localeCompare(fullName(b)));
+      .sort((a,b) => labelFor(a).localeCompare(labelFor(b)));
     const prev = vsel.value;
     vsel.innerHTML = volunteers.length === 0
       ? `<option value="">No volunteers yet</option>`
-      : volunteers.map(p => `<option value="${escapeHtml(p.userId)}">${escapeHtml(fullName(p))}</option>`).join("");
+      : volunteers.map(p => `<option value="${escapeHtml(p.userId)}">${escapeHtml(labelFor(p))}</option>`).join("");
     if (prev && volunteers.some(p => p.userId === prev)) vsel.value = prev;
   }
 
