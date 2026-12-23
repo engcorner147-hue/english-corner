@@ -802,15 +802,13 @@
 <script type="module">
 // ===== FIREBASE CONFIG =====
 // Paste your project's config object here (from Firebase console → Project Settings → Your apps).
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD0tzuWSK35NtGIBZgVONeHPyR3CrAe3dE",
-  authDomain: "english-corner-9d2a3.firebaseapp.com",
-  projectId: "english-corner-9d2a3",
-  storageBucket: "english-corner-9d2a3.firebasestorage.app",
-  messagingSenderId: "656922223473",
-  appId: "1:656922223473:web:9d2e37994352b8b6fe4cd0",
-  measurementId: "G-LSCY23C515"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 // ============================
 
@@ -892,7 +890,8 @@ let allSignups = [];
 let allManagers = []; // [{id, name, order}]
 let managerSchedule = new Map(); // dateKey -> array of names present
 let dashWeekStart = getWeekStart(new Date());
-let profilesUnsub = null;
+let myProfileUnsub = null;
+let allProfilesUnsub = null;
 let signupsUnsub = null;
 let managersUnsub = null;
 let managersListUnsub = null;
@@ -1184,7 +1183,8 @@ async function doResetPassword() {
 }
 
 async function doSignOut() {
-  if (profilesUnsub) { profilesUnsub(); profilesUnsub = null; }
+  if (myProfileUnsub) { myProfileUnsub(); myProfileUnsub = null; }
+  if (allProfilesUnsub) { allProfilesUnsub(); allProfilesUnsub = null; }
   if (signupsUnsub) { signupsUnsub(); signupsUnsub = null; }
   allProfiles = new Map();
   allSignups = [];
@@ -1443,13 +1443,22 @@ function renderDashboard() {
   const weekKeys = weekDates.map(dateKey);
   const inWeek = allSignups.filter(s => weekKeys.includes(s.date));
 
+  // Prefer the volunteer's current preferred name (admin can see profiles);
+  // fall back to the display name snapshotted on the signup doc.
+  const displayFor = (s) => {
+    const p = allProfiles.get(s.userId);
+    const pref = p && p.preferredName && p.preferredName.trim();
+    return pref || s.displayName || displayName(s);
+  };
+
   const buckets = new Map();
   for (const s of inWeek) {
     const dayIdx = weekKeys.indexOf(s.date);
+    const name = displayFor(s);
     for (let h = s.startHour; h < s.endHour; h++) {
       const k = `${dayIdx}_${h}`;
       if (!buckets.has(k)) buckets.set(k, []);
-      buckets.get(k).push(s.displayName || displayName(s));
+      buckets.get(k).push(name);
     }
   }
 
@@ -1537,7 +1546,7 @@ function renderDashboard() {
     const daySignups = inWeek.filter(s => s.date === weekKeys[d]);
     const perPerson = new Map();
     for (const s of daySignups) {
-      const name = s.displayName || displayName(s);
+      const name = displayFor(s);
       if (!perPerson.has(s.userId)) perPerson.set(s.userId, { name, ranges: [] });
       perPerson.get(s.userId).ranges.push(fmtHourRange(s.startHour, s.endHour));
     }
@@ -2238,7 +2247,8 @@ function showAdminCreateSuccess(email, pass, name, opts = {}) {
 
 // ===== Auth state =====
 onAuthStateChanged(auth, async (u) => {
-  if (profilesUnsub) { profilesUnsub(); profilesUnsub = null; }
+  if (myProfileUnsub) { myProfileUnsub(); myProfileUnsub = null; }
+  if (allProfilesUnsub) { allProfilesUnsub(); allProfilesUnsub = null; }
   if (signupsUnsub) { signupsUnsub(); signupsUnsub = null; }
   if (managersUnsub) { managersUnsub(); managersUnsub = null; }
   if (managersListUnsub) { managersListUnsub(); managersListUnsub = null; }
@@ -2258,30 +2268,49 @@ onAuthStateChanged(auth, async (u) => {
 
   document.getElementById("main").innerHTML = `<div class="gate"><div class="status">Loading your data…</div></div>`;
 
-  profilesUnsub = onSnapshot(collection(fsdb, "profiles"), (snap) => {
-    const m = new Map();
-    snap.forEach(d => {
-      const data = d.data();
-      if (data?.userId) m.set(data.userId, data);
-    });
-    allProfiles = m;
+  // --- Own profile: always subscribed. Rules allow this. ---
+  myProfileUnsub = onSnapshot(doc(fsdb, "profiles", u.uid), (snap) => {
+    const data = snap.data();
     const prev = myProfile;
-    myProfile = allProfiles.get(u.uid) || null;
-    isAdmin = !!myProfile?.isAdmin;
+    const wasAdmin = isAdmin;
+    myProfile = data || null;
 
     if (!myProfile) {
       document.getElementById("main").innerHTML = `<div class="gate"><div class="status">Finishing setup…</div></div>`;
       return;
     }
+    isAdmin = !!myProfile.isAdmin;
 
-    if (!prev) {
+    // Admin needs the full profiles list; non-admin only needs their own.
+    if (isAdmin && !allProfilesUnsub) {
+      allProfilesUnsub = onSnapshot(collection(fsdb, "profiles"), (snap2) => {
+        const m = new Map();
+        snap2.forEach(d => {
+          const d2 = d.data();
+          if (d2?.userId) m.set(d2.userId, d2);
+        });
+        allProfiles = m;
+        renderAll();
+      }, (err) => console.error("all profiles subscription failed", err));
+    } else if (!isAdmin && allProfilesUnsub) {
+      // Demoted from admin — tear down the full list subscription
+      allProfilesUnsub();
+      allProfilesUnsub = null;
+      allProfiles = new Map([[u.uid, myProfile]]);
+    } else if (!isAdmin) {
+      // Non-admin: our own-profile map is enough
+      allProfiles = new Map([[u.uid, myProfile]]);
+    }
+
+    // First mount, or re-mount when admin status flips
+    if (!prev || wasAdmin !== isAdmin) {
       mountApp();
     } else {
       renderAll();
     }
   }, (err) => {
-    console.error("profiles subscription failed", err);
-    document.getElementById("main").innerHTML = `<div class="gate"><div class="status">Could not load profiles: ${escapeHtml(err.message)}</div></div>`;
+    console.error("my profile subscription failed", err);
+    document.getElementById("main").innerHTML = `<div class="gate"><div class="status">Could not load your profile: ${escapeHtml(err.message)}</div></div>`;
   });
 
   signupsUnsub = onSnapshot(collection(fsdb, "signups"), (snap) => {
