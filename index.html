@@ -790,7 +790,7 @@
       </div>
       <div class="table-wrap">
         <table id="all-signups-table">
-          <thead><tr><th>Date</th><th>Time</th><th>Volunteer</th><th>Phone</th><th></th></tr></thead>
+          <thead><tr><th>Date</th><th>Time</th><th>Volunteer</th><th>Phone</th><th></th><th></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -802,15 +802,13 @@
 <script type="module">
 // ===== FIREBASE CONFIG =====
 // Paste your project's config object here (from Firebase console → Project Settings → Your apps).
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyD0tzuWSK35NtGIBZgVONeHPyR3CrAe3dE",
-  authDomain: "english-corner-9d2a3.firebaseapp.com",
-  projectId: "english-corner-9d2a3",
-  storageBucket: "english-corner-9d2a3.firebasestorage.app",
-  messagingSenderId: "656922223473",
-  appId: "1:656922223473:web:9d2e37994352b8b6fe4cd0",
-  measurementId: "G-LSCY23C515"
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID",
 };
 // ============================
 
@@ -1418,11 +1416,17 @@ function renderMySignups() {
     const d = parseDate(s.date);
     return `<div class="mine-row">
       <div>${fmtDate(d)} · ${fmtHourRange(s.startHour, s.endHour)}</div>
-      <button class="remove" data-id="${escapeHtml(s._id)}">Remove</button>
+      <div style="display:flex;gap:6px">
+        <button class="edit-shift" data-id="${escapeHtml(s._id)}">Edit</button>
+        <button class="remove" data-id="${escapeHtml(s._id)}">Remove</button>
+      </div>
     </div>`;
   }).join("");
   list.querySelectorAll(".remove").forEach(b => {
     b.addEventListener("click", () => removeSignup(b.dataset.id, b, "f-msg"));
+  });
+  list.querySelectorAll(".edit-shift").forEach(b => {
+    b.addEventListener("click", () => openEditShiftModal(b.dataset.id));
   });
 }
 
@@ -1682,10 +1686,12 @@ function renderAdmin() {
     if (filter === "upcoming") list = list.filter(s => s.date >= todayKey);
     list.sort((a,b) => (a.date||"").localeCompare(b.date||"") || a.startHour - b.startHour);
     tbody.innerHTML = list.length === 0
-      ? `<tr><td colspan="5" class="empty-msg">No sign-ups.</td></tr>`
+      ? `<tr><td colspan="6" class="empty-msg">No sign-ups.</td></tr>`
       : list.map(s => {
           const p = allProfiles.get(s.userId);
-          const name = p ? fullName(p) : (s.firstName && s.lastName ? `${s.firstName} ${s.lastName}` : (s.displayName || "Unknown"));
+          // Prefer preferred name; fall back to full name, then snapshot, then "Unknown"
+          const name = (p && p.preferredName && p.preferredName.trim())
+            || (p ? fullName(p) : (s.firstName && s.lastName ? `${s.firstName} ${s.lastName}` : (s.displayName || "Unknown")));
           const phone = p?.phone || s.phone || "—";
           const d = parseDate(s.date);
           return `<tr>
@@ -1693,11 +1699,15 @@ function renderAdmin() {
             <td>${fmtHourRange(s.startHour, s.endHour)}</td>
             <td>${escapeHtml(name)}</td>
             <td>${escapeHtml(phone)}</td>
+            <td><button class="edit-shift" data-id="${escapeHtml(s._id)}">Edit</button></td>
             <td><button class="remove" data-id="${escapeHtml(s._id)}">Delete</button></td>
           </tr>`;
         }).join("");
     tbody.querySelectorAll(".remove").forEach(b => {
       b.addEventListener("click", () => removeSignup(b.dataset.id, b, "a-msg"));
+    });
+    tbody.querySelectorAll(".edit-shift").forEach(b => {
+      b.addEventListener("click", () => openEditShiftModal(b.dataset.id));
     });
   }
 }
@@ -1723,6 +1733,20 @@ async function submitSelfSignup() {
   if (endHour <= startHour) { showMsg("f-msg", "End time must be after start time.", false); return; }
   const { start: rs, end: re } = validDateRange();
   if (date < rs || date > re) { showMsg("f-msg", "Date must be within the next 5 weeks.", false); return; }
+
+  // Duplicate check — same volunteer, same date
+  const dateK = dateKey(date);
+  const existing = allSignups.find(s => s.userId === currentUser.uid && s.date === dateK);
+  if (existing) {
+    const existingRange = fmtHourRange(existing.startHour, existing.endHour);
+    const confirmed = confirm(
+      `You already have a shift on ${fmtDate(date)} (${existingRange}).\n\n` +
+      `Click OK to EDIT the existing shift, or Cancel to abort.`
+    );
+    if (confirmed) openEditShiftModal(existing._id);
+    return;
+  }
+
   const btn = document.getElementById("f-submit");
   btn.disabled = true;
   try {
@@ -1761,6 +1785,21 @@ async function submitAdminSignup() {
   const startHour = parseInt(startVal);
   const endHour = parseInt(endVal);
   if (endHour <= startHour) { showMsg("a-msg", "End time must be after start time.", false); return; }
+
+  // Duplicate check — same volunteer, same date
+  const dateK = dateKey(date);
+  const existing = allSignups.find(s => s.userId === volId && s.date === dateK);
+  if (existing) {
+    const nm = (p.preferredName && p.preferredName.trim()) || fullName(p);
+    const existingRange = fmtHourRange(existing.startHour, existing.endHour);
+    const confirmed = confirm(
+      `${nm} already has a shift on ${fmtDate(date)} (${existingRange}).\n\n` +
+      `Click OK to EDIT the existing shift, or Cancel to abort.`
+    );
+    if (confirmed) openEditShiftModal(existing._id);
+    return;
+  }
+
   const btn = document.getElementById("a-submit");
   btn.disabled = true;
   try {
@@ -1771,7 +1810,7 @@ async function submitAdminSignup() {
       phone: p.phone || "",
       email: p.email || "",
       displayName: displayName(p),
-      date: dateKey(date),
+      date: dateK,
       startHour, endHour,
       createdAt: serverTimestamp(),
       addedByAdmin: currentUser.uid,
@@ -1795,6 +1834,111 @@ async function removeSignup(id, btn, msgId) {
     console.error(err);
     showMsg(msgId, "Could not remove: " + (err?.message || err), false);
     if (btn) { btn.disabled = false; btn.textContent = msgId === "a-msg" ? "Delete" : "Remove"; }
+  }
+}
+
+// ===== Edit shift modal =====
+function openEditShiftModal(signupId) {
+  const s = allSignups.find(x => x._id === signupId);
+  if (!s) { alert("Shift not found."); return; }
+  const modal = document.getElementById("detail-modal");
+  const content = document.getElementById("detail-modal-content");
+
+  const p = allProfiles.get(s.userId);
+  const displayN = (p && p.preferredName && p.preferredName.trim())
+    || (p ? fullName(p) : (s.displayName || "Volunteer"));
+  const d = parseDate(s.date);
+
+  content.innerHTML = `
+    <button class="close-x" id="edit-close">×</button>
+    <h3>Edit shift 編輯當值</h3>
+    <div class="modal-subtitle">${escapeHtml(displayN)} · currently ${fmtDate(d)} · ${fmtHourRange(s.startHour, s.endHour)}</div>
+
+    <div class="field">
+      <label>Date</label>
+      <div class="row">
+        <select id="e-month"></select>
+        <select id="e-day"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Time</label>
+      <div class="row">
+        <select id="e-start"></select>
+        <span class="dash">–</span>
+        <select id="e-end"></select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button id="e-save" class="primary">Save changes</button>
+      <button id="e-cancel">Cancel</button>
+    </div>
+    <div id="e-msg" style="display:none"></div>
+  `;
+
+  const em = content.querySelector("#e-month");
+  const ed = content.querySelector("#e-day");
+  const es_ = content.querySelector("#e-start");
+  const ee = content.querySelector("#e-end");
+  populateMonthDropdown(em);
+  populateStartDropdown(es_);
+  // Pre-select the current date
+  em.value = `${d.getFullYear()}-${d.getMonth()}`;
+  populateDayDropdown(em, ed);
+  ed.value = String(d.getDate());
+  es_.value = String(s.startHour);
+  populateEndDropdown(es_, ee);
+  ee.value = String(s.endHour);
+  em.addEventListener("change", () => populateDayDropdown(em, ed));
+  es_.addEventListener("change", () => populateEndDropdown(es_, ee));
+
+  content.querySelector("#edit-close").addEventListener("click", closeDetailModal);
+  content.querySelector("#e-cancel").addEventListener("click", closeDetailModal);
+  content.querySelector("#e-save").addEventListener("click", () => saveShiftEdit(signupId));
+
+  modal.classList.add("show");
+  modal.addEventListener("click", modalBackdropClick);
+}
+
+async function saveShiftEdit(signupId) {
+  const s = allSignups.find(x => x._id === signupId);
+  if (!s) { showMsg("e-msg", "Shift not found.", false); return; }
+  const monthVal = document.getElementById("e-month").value;
+  const dayVal = document.getElementById("e-day").value;
+  const startVal = document.getElementById("e-start").value;
+  const endVal = document.getElementById("e-end").value;
+  if (!monthVal || !dayVal || !startVal || !endVal) { showMsg("e-msg", "Pick a date and time.", false); return; }
+  const [y, m] = monthVal.split("-").map(Number);
+  const date = new Date(y, m, parseInt(dayVal));
+  const startHour = parseInt(startVal);
+  const endHour = parseInt(endVal);
+  if (endHour <= startHour) { showMsg("e-msg", "End time must be after start time.", false); return; }
+  const dateK = dateKey(date);
+
+  // If moving to a different date, check for a conflict with another shift on the new date
+  if (dateK !== s.date) {
+    const clash = allSignups.find(x => x._id !== signupId && x.userId === s.userId && x.date === dateK);
+    if (clash) {
+      showMsg("e-msg", `This volunteer already has another shift on ${fmtDate(date)} (${fmtHourRange(clash.startHour, clash.endHour)}). Pick a different date or edit that one instead.`, false);
+      return;
+    }
+  }
+
+  const btn = document.getElementById("e-save");
+  btn.disabled = true;
+  try {
+    await updateDoc(doc(fsdb, "signups", signupId), {
+      date: dateK,
+      startHour,
+      endHour,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.uid,
+    });
+    closeDetailModal();
+  } catch (err) {
+    console.error(err);
+    showMsg("e-msg", "Could not save: " + (err?.message || err), false);
+    btn.disabled = false;
   }
 }
 
